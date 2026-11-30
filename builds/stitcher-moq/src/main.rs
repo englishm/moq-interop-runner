@@ -1,8 +1,8 @@
 //! stitcher-moq interop test client (Paramount).
 //!
 //! Built on moq-dev's `moq-tokio` 0.19 / `moq-net` 0.3 crates from crates.io (pinned to the
-//! moq-relay 0.17.15 release train) — the stack Paramount's stitcher-moq publisher and relay
-//! run since 2026-11-09 — so it can
+//! moq-relay 0.17.18 release train) — the stack Paramount's stitcher-moq publisher and relay
+//! run since 2026-11-30 — so it can
 //! offer MoQT draft-22, the Seattle interop target, and implements all six canonical test
 //! cases.
 //!
@@ -162,7 +162,7 @@ async fn main() -> anyhow::Result<()> {
         .context("invalid MOQ_CLIENT_VERSION")?;
 
     println!("TAP version 14");
-    println!("# stitcher-moq-client v{VERSION} (moq-net 0.3.22 via moq-tokio 0.19.35)");
+    println!("# stitcher-moq-client v{VERSION} (moq-net 0.3.24 via moq-tokio 0.19.38)");
     println!("# Relay: {}", cli.relay);
     println!("# Offered: {}", offered.join(", "));
     println!("1..{}", tests.len());
