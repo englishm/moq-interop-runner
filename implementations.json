@@ -875,6 +875,42 @@
           }
         }
       }
+    },
+    "moq-wasm": {
+      "name": "moq-wasm",
+      "organization": "NTT DOCOMO BUSINESS",
+      "repository": "https://github.com/nttcom/moq-wasm",
+      "draft_versions": [
+        "draft-14",
+        "draft-18"
+      ],
+      "notes": "Rust implementation of MoQT (draft-14 and draft-18) with a relay and browser, Python and Rust SDKs. The test client and relay images are built from the repository and published to GHCR weekly.",
+      "roles": {
+        "client": {
+          "docker": {
+            "image": "ghcr.io/nttcom/moq-wasm/interop-client:latest",
+            "notes": "linux/amd64 only."
+          }
+        },
+        "relay": {
+          "docker": {
+            "image": "ghcr.io/nttcom/moq-wasm/interop-relay:latest",
+            "endpoints": [
+              { "url": "moqt://relay:4443", "transport": "quic" },
+              { "url": "https://relay:4443", "transport": "webtransport" }
+            ],
+            "notes": "Relay with authentication disabled, on the /certs and MOQT_PORT conventions. One UDP port serves raw QUIC and WebTransport. linux/amd64 only."
+          },
+          "remote": [
+            {
+              "url": "https://relay.moqt.research.skyway.io:443",
+              "transport": "webtransport",
+              "status": "inactive",
+              "notes": "Token needed: the public relay requires an auth token, which the runner cannot supply. Use the Docker relay image for interop runs."
+            }
+          ]
+        }
+      }
     }
   },
   "_comment_how_to_add": [
