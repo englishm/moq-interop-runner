@@ -18,6 +18,27 @@ INDEX_ONLY=false
 # Source shared TAP parser
 source "$SCRIPT_DIR/lib/tap-parser.sh"
 
+# Pill for a test count: passed/run, with skips in the hover text.
+# Green: none failed. Red: none passed. Yellow: some of each.
+count_pill() {
+    local passed=$1 failed=$2 skipped=$3 noresult=${4:-0}
+    local ran=$((passed + failed)) class
+    local title="$passed passed, $failed failed, $skipped skipped"
+    [ "$noresult" -gt 0 ] && title="$title; $noresult run(s) failed with no test output"
+    if [ "$ran" -eq 0 ]; then
+        echo "<span class=\"status skip\" title=\"$title\">SKIP</span>"
+        return
+    fi
+    if [ "$failed" -eq 0 ]; then
+        class=pass
+    elif [ "$passed" -eq 0 ]; then
+        class=fail
+    else
+        class=partial
+    fi
+    echo "<span class=\"status $class\" title=\"$title\">$passed/$ran</span>"
+}
+
 # Parse args
 if [ "${1:-}" = "--index" ]; then
     INDEX_ONLY=true
@@ -457,7 +478,7 @@ MATRIXHEAD
             local anchor_id="detail-${client}_to_${relay}"
 
             # Aggregate TAP results across all endpoints for this pair
-            local agg_passed=0 agg_failed=0 agg_total=0 any_parsed=false
+            local agg_passed=0 agg_failed=0 agg_skipped=0 agg_noresult=0 any_counted=false
             local all_skipped=true any_skipped=false
             while IFS= read -r mode; do
                 [ -z "$mode" ] || [ "$mode" = "null" ] && continue
@@ -474,21 +495,20 @@ MATRIXHEAD
                 if parse_tap_file "$log_file" && [ "$TAP_TOTAL" -gt 0 ]; then
                     agg_passed=$((agg_passed + TAP_PASSED))
                     agg_failed=$((agg_failed + TAP_FAILED))
-                    agg_total=$((agg_total + TAP_TOTAL))
-                    any_parsed=true
+                    agg_skipped=$((agg_skipped + TAP_SKIPPED))
+                    any_counted=true
+                elif [ "$mode_status" != "pass" ]; then
+                    # A failed run with no test output counts as one failed test.
+                    agg_failed=$((agg_failed + 1))
+                    agg_noresult=$((agg_noresult + 1))
+                    any_counted=true
                 fi
             done <<< "$modes"
 
             if [ "$all_skipped" = true ] && [ "$any_skipped" = true ]; then
                 echo "                    <td><a href=\"#${anchor_id}\" class=\"matrix-link\"><span class=\"status skip\" title=\"Docker image unavailable\">SKIP</span>${version_tag}</a></td>" >> "$OUTPUT_FILE"
-            elif [ "$any_parsed" = true ] && [ "$agg_total" -gt 0 ]; then
-                if [ "$agg_failed" -eq 0 ]; then
-                    echo "                    <td><a href=\"#${anchor_id}\" class=\"matrix-link\"><span class=\"status pass\">$agg_passed/$agg_total</span>${version_tag}</a></td>" >> "$OUTPUT_FILE"
-                elif [ "$agg_passed" -eq 0 ]; then
-                    echo "                    <td><a href=\"#${anchor_id}\" class=\"matrix-link\"><span class=\"status fail\">$agg_passed/$agg_total</span>${version_tag}</a></td>" >> "$OUTPUT_FILE"
-                else
-                    echo "                    <td><a href=\"#${anchor_id}\" class=\"matrix-link\"><span class=\"status partial\">$agg_passed/$agg_total</span>${version_tag}</a></td>" >> "$OUTPUT_FILE"
-                fi
+            elif [ "$any_counted" = true ]; then
+                echo "                    <td><a href=\"#${anchor_id}\" class=\"matrix-link\">$(count_pill "$agg_passed" "$agg_failed" "$agg_skipped" "$agg_noresult")${version_tag}</a></td>" >> "$OUTPUT_FILE"
             else
                 echo "                    <td><span class=\"cell none\">-</span></td>" >> "$OUTPUT_FILE"
             fi
@@ -499,7 +519,7 @@ MATRIXHEAD
     cat >> "$OUTPUT_FILE" << 'MATRIXFOOT'
             </tbody>
         </table>
-        <p class="legend">Superscript: the MoQT version the client reported negotiating. <em>Italic</em>: the runner's prediction, for clients that report none. Wavy underline: differs from the prediction.</p>
+        <p class="legend">Pills: tests passed / tests run; skipped tests are not counted (hover for counts), and a run with no test output counts as one failed test. Green: none failed. Yellow: some failed. Red: none passed.<br>Superscript: the MoQT version the client reported negotiating. <em>Italic</em>: the runner's prediction, for clients that report none. Wavy underline: differs from the prediction.</p>
 
         <h2>Detailed Results</h2>
         <table>
@@ -568,17 +588,7 @@ MATRIXFOOT
             fi
 
             if parse_tap_file "$log_file" && [ "$TAP_TOTAL" -gt 0 ]; then
-                local passed=$TAP_PASSED
-                local failed=$TAP_FAILED
-                local total=$TAP_TOTAL
-
-                if [ "$failed" -eq 0 ]; then
-                    test_display="<span class=\"status pass\">$passed/$total</span>"
-                elif [ "$passed" -eq 0 ]; then
-                    test_display="<span class=\"status fail\">$passed/$total</span>"
-                else
-                    test_display="<span class=\"status partial\">$passed/$total</span>"
-                fi
+                test_display=$(count_pill "$TAP_PASSED" "$TAP_FAILED" "$TAP_SKIPPED")
             else
                 local status_upper
                 status_upper=$(echo "$status" | tr '[:lower:]' '[:upper:]')
