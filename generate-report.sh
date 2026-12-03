@@ -75,7 +75,7 @@ generate_index() {
             padding: 2rem;
             line-height: 1.6;
         }
-        .container { max-width: 1200px; margin: 0 auto; }
+        .container { max-width: none; }
         h1 { margin-bottom: 0.5rem; }
         h2 { margin: 2rem 0 1rem; color: var(--muted); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; }
         .meta { color: var(--muted); margin-bottom: 2rem; }
@@ -267,7 +267,7 @@ generate_detail() {
             padding: 2rem;
             line-height: 1.6;
         }
-        .container { max-width: 1200px; margin: 0 auto; }
+        .container { max-width: none; }
         h1 { margin-bottom: 0.5rem; }
         .meta { color: var(--muted); margin-bottom: 2rem; }
         .summary {
@@ -344,6 +344,7 @@ generate_detail() {
         .matrix { margin-bottom: 2rem; }
         .matrix th, .matrix td { text-align: center; min-width: 80px; }
         .matrix td:first-child { text-align: left; }
+        .matrix td { white-space: nowrap; }
         .matrix .status { font-size: 0.875rem; }
         .cell.none { color: var(--muted); }
         .matrix .version-tag {

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoQT Interop Trends</title>
+<style>
+/*CSS*/
+.filters { display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin:1rem 0; align-items:end; }
+.filters label { display:flex; flex-direction:column; gap:.15rem; }
+select { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:4px;
+  padding:.2rem .4rem; max-width:16rem; }
+.charts { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap:1rem; }
+.chart { background:var(--card); border-radius:.5rem; padding:.5rem .75rem; }
+.chart h3 { font-size:.85rem; color:var(--muted); font-weight:600; }
+.chart .now { font-size:1.25rem; font-weight:700; }
+svg { width:100%; height:140px; display:block; }
+svg .line { fill:none; stroke:var(--link); stroke-width:1.5; }
+svg .area { fill:var(--link); opacity:.12; }
+svg .axis { stroke:var(--line); }
+svg text { fill:var(--muted); font-size:10px; }
+svg .cursor { stroke:var(--muted); stroke-dasharray:2 2; }
+#tip { min-height:1.5rem; color:var(--muted); font-size:.85rem; }
+</style>
+</head>
+<body><div class="container">
+<!--NAV-->
+<h1>MoQT Interop Trends</h1>
+<p class="meta" id="meta">Loading trends.json…</p>
+<div class="filters">
+  <label>Implementation <select id="impl"><option value="">any</option></select></label>
+  <label>as <select id="role"><option value="either">client or relay</option>
+    <option value="client">client</option><option value="relay">relay</option></select></label>
+  <label>Draft <select id="draft"><option value="">any</option><option>18</option>
+    <option>20</option><option>22</option><option value="0">unplaced</option></select></label>
+  <label>Inferred runs <select id="inferred"><option value="0">exclude</option>
+    <option value="1">include</option></select></label>
+  <label>Transport <select id="transport"><option value="">any</option>
+    <option value="quic">raw QUIC</option><option value="webtransport">WebTransport</option>
+    <option value="unspecified">unspecified (docker default)</option></select></label>
+  <label>Endpoint <select id="source"><option value="">any</option>
+    <option value="docker">docker</option><option value="remote">public</option></select></label>
+  <label>Test case <select id="test"><option value="">all</option></select></label>
+</div>
+<p id="tip">Hover a chart for a run's values; click to open its report.</p>
+<div class="charts" id="charts"></div>
+<p class="legend">Per nightly run, over the runs matching the filters. Passed and failed count TAP
+results; a failed run with no TAP output counts as one failure. Pass rate = passed / (passed +
+failed). Tests = passed + failed. Implementations and cells count those with a test that ran. With a
+test case selected, only that test's results count. Draft placement as on the per-draft pages.</p>
+</div>
+<script>
+"use strict";
+const METRICS = [
+  ["passed", "Tests passed", v => v.p],
+  ["rate", "Pass rate", v => v.p + v.f ? 100 * v.p / (v.p + v.f) : null, "%"],
+  ["tests", "Tests run", v => v.p + v.f],
+  ["impls", "Implementations", v => v.impls],
+  ["cells", "Client × relay cells", v => v.cells],
+];
+const $ = id => document.getElementById(id);
+let T, series = [];
+
+function transportOf(mode) {
+  if (/quic$/.test(mode)) return "quic";
+  if (/webtransport$/.test(mode)) return "webtransport";
+  return "unspecified";
+}
+
+function compute() {
+  const impl = $("impl").value === "" ? -1 : +$("impl").value, role = $("role").value;
+  const draft = $("draft").value, inferred = $("inferred").value === "1";
+  const transport = $("transport").value, source = $("source").value;
+  const test = $("test").value === "" ? -1 : +$("test").value;
+  const modeOk = T.modes.map(m => (!transport || transportOf(m) === transport) &&
+    (!source || (m.startsWith("remote") ? "remote" : "docker") === source));
+  const infB = T.basis.indexOf("inferred");
+  return T.runs.map(run => {
+    let p = 0, f = 0;
+    const impls = new Set(), cells = new Set();
+    for (const [c, r, m, d, b, s, rp, rf, rk, tp, tf] of run.rows) {
+      if (impl >= 0 && !(role === "client" ? c === impl : role === "relay" ? r === impl :
+          c === impl || r === impl)) continue;
+      if (draft !== "" && d !== +draft) continue;
+      if (!inferred && b === infB) continue;
+      if (!modeOk[m]) continue;
+      let np = rp, nf = rf;
+      if (test >= 0) { np = tp.includes(test) ? 1 : 0; nf = tf.includes(test) ? 1 : 0; }
+      if (np + nf === 0) continue;
+      p += np; f += nf; impls.add(c); impls.add(r); cells.add(c + "," + r);
+    }
+    return { id: run.id, p, f, impls: impls.size, cells: cells.size };
+  });
+}
+
+function fmt(x, unit) {
+  return x === null ? "–" : unit === "%" ? x.toFixed(1) + "%" : String(Math.round(x));
+}
+
+function draw() {
+  series = compute();
+  const W = 420, H = 140, L = 44, R = 6, Tp = 6, B = 18;
+  const n = series.length, xs = i => L + (n < 2 ? 0 : i * (W - L - R) / (n - 1));
+  const box = $("charts");
+  box.innerHTML = "";
+  for (const [key, title, get, unit] of METRICS) {
+    const vals = series.map(get);
+    const max = Math.max(1, ...vals.filter(v => v !== null)) * (unit === "%" ? 1 : 1.05);
+    const top = unit === "%" ? 100 : max;
+    const ys = v => Tp + (H - Tp - B) * (1 - v / top);
+    let d = "", a = "", pen = false, first = null, last = null;
+    vals.forEach((v, i) => {
+      if (v === null) { pen = false; return; }
+      d += (pen ? "L" : "M") + xs(i).toFixed(1) + "," + ys(v).toFixed(1);
+      pen = true; if (first === null) first = i; last = i;
+    });
+    if (first !== null) a = d.replace(/^M/, "M") + `L${xs(last)},${H - B}L${xs(first)},${H - B}Z`;
+    const ticks = [0, Math.floor(n / 2), n - 1].filter((v, i, s) => n && s.indexOf(v) === i);
+    const div = document.createElement("div");
+    div.className = "chart";
+    const latest = [...vals].reverse().find(v => v !== null);
+    div.innerHTML = `<h3>${title}</h3><div class="now">${fmt(latest ?? null, unit)}</div>
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${title} per run">
+      <line class="axis" x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}"/>
+      <text x="${L - 4}" y="${Tp + 8}" text-anchor="end">${fmt(top, unit)}</text>
+      <text x="${L - 4}" y="${H - B}" text-anchor="end">0</text>
+      ${ticks.map((i, k) => `<text x="${xs(i)}" y="${H - 4}" text-anchor="${k === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${series[i].id.slice(0, 10)}</text>`).join("")}
+      <path class="area" d="${a}"/><path class="line" d="${d}"/>
+      <line class="cursor" y1="${Tp}" y2="${H - B}" x1="-10" x2="-10"/></svg>`;
+    const svg = div.querySelector("svg");
+    const pick = ev => {
+      const rect = svg.getBoundingClientRect();
+      const x = (ev.clientX - rect.left) * W / rect.width;
+      return Math.max(0, Math.min(n - 1, Math.round((x - L) * (n - 1) / (W - L - R))));
+    };
+    svg.addEventListener("mousemove", ev => {
+      const i = pick(ev), s = series[i];
+      document.querySelectorAll(".cursor").forEach(c => { c.setAttribute("x1", xs(i)); c.setAttribute("x2", xs(i)); });
+      $("tip").textContent = `${s.id}: passed ${s.p}, failed ${s.f}, pass rate ${fmt(METRICS[1][2](s), "%")}, ` +
+        `${s.impls} implementations, ${s.cells} cells`;
+    });
+    svg.addEventListener("click", ev => { location.href = `results/${series[pick(ev)].id}/report.html`; });
+    box.appendChild(div);
+  }
+  try { localStorage.setItem("trends-filters", JSON.stringify(filters())); } catch (e) {}
+}
+
+const IDS = ["impl", "role", "draft", "inferred", "transport", "source", "test"];
+const filters = () => Object.fromEntries(IDS.map(id => [id, $(id).value]));
+
+fetch("trends.json").then(r => r.json()).then(data => {
+  T = data;
+  const opts = (sel, names) => names.map((n, i) => [n, i]).sort((x, y) => x[0].localeCompare(y[0]))
+    .forEach(([n, i]) => sel.add(new Option(n, i)));
+  opts($("impl"), T.impls);
+  opts($("test"), T.tests);
+  const saved = (() => { try { return JSON.parse(localStorage.getItem("trends-filters") || "{}"); } catch (e) { return {}; } })();
+  const q = new URLSearchParams(location.search);
+  for (const id of IDS) {
+    const v = q.get(id) ?? saved[id];
+    if (v != null && [...$(id).options].some(o => o.value === v)) $(id).value = v;
+  }
+  IDS.forEach(id => $(id).addEventListener("change", draw));
+  $("meta").textContent = `${T.runs.length} nightly runs, ${T.runs[0]?.id.slice(0, 10)} to ` +
+    `${T.runs[T.runs.length - 1]?.id.slice(0, 10)}; ${T.impls.length} implementations; ${T.tests.length} test ids.`;
+  draw();
+}).catch(e => {
+  $("meta").textContent = "Could not load trends.json (" + e + "). Opened from disk? Serve the " +
+    "site directory over HTTP, e.g. python3 -m http.server.";
+});
+</script>
+</body>
+</html>
