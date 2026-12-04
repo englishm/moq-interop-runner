@@ -97,8 +97,8 @@ _parse_tap() {
 
 # Set TAP_NEGOTIATED to the MoQT versions a log reports as negotiated:
 # "draft-NN" words, unique, newest first; empty when the client reports none.
-# Reads TAP YAML sessions.*.moqt_version ("moqt-NN") and, as a legacy alias,
-# "negotiated_version: draft-NN".
+# Reads TAP YAML sessions.*.moqt_version ("moqt-NN") and, as legacy aliases,
+# "negotiated_version: draft-NN" and "negotiated: moq-transport-NN".
 #
 # Returns 0 if any version was found, 1 otherwise.
 parse_negotiated_versions() {
@@ -108,6 +108,7 @@ parse_negotiated_versions() {
     TAP_NEGOTIATED=$(_strip_docker_prefix < "$file" | sed -nE \
         -e 's/^[[:space:]]*moqt_version:[[:space:]]*"?moqt-([0-9]+)"?[[:space:]]*$/draft-\1/p' \
         -e 's/^[[:space:]]*negotiated_version:[[:space:]]*"?draft-([0-9]+)"?[[:space:]]*$/draft-\1/p' \
+        -e 's/^[[:space:]]*negotiated:[[:space:]]*"?moq-transport-([0-9]+)"?[[:space:]]*$/draft-\1/p' \
         | sort -t- -k2,2nr -u | tr '\n' ' ')
     TAP_NEGOTIATED="${TAP_NEGOTIATED% }"
     [ -n "$TAP_NEGOTIATED" ]
