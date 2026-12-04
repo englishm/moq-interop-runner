@@ -232,8 +232,10 @@ nav a.current { outline:1px solid var(--link); }
 table { border-collapse:collapse; font-size:.8rem; }
 th, td { border:1px solid var(--line); padding:.3rem .4rem; vertical-align:top; }
 th { background:var(--card); position:sticky; top:0; }
-thead th.relay { writing-mode:vertical-rl; transform:rotate(180deg); white-space:nowrap; text-align:left; }
-td.client { white-space:nowrap; font-weight:600; background:var(--card); }
+thead th { vertical-align:middle; }
+thead th.relay { text-align:center; font-size:.9rem; font-weight:700; }
+td.client { white-space:nowrap; font-size:.9rem; font-weight:700; background:var(--card);
+  text-align:center; vertical-align:middle; }
 td.cell { position:relative; }
 td.cell.badged { padding-right:1.55rem; }
 td.cell.badged .pills { min-height:1.9rem; }
