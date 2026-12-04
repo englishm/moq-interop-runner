@@ -21,6 +21,7 @@ svg .axis { stroke:var(--line); }
 svg text { fill:var(--muted); font-size:10px; }
 svg .cursor { stroke:var(--muted); stroke-dasharray:2 2; }
 #tip { min-height:1.5rem; color:var(--muted); font-size:.85rem; }
+.charts + .legend { margin-top:.75rem; }
 </style>
 </head>
 <body><div class="container">
@@ -33,7 +34,7 @@ svg .cursor { stroke:var(--muted); stroke-dasharray:2 2; }
     <option value="client">client</option><option value="relay">relay</option></select></label>
   <label>Draft <select id="draft"><option value="">any</option><option>16</option>
     <option>18</option><option>22</option><option value="0">unplaced</option></select></label>
-  <label>Inferred runs <select id="inferred"><option value="0">exclude</option>
+  <label><span class="tip" title="Inferred draft: the client did not report the draft it negotiated, so the run is placed at the only draft both registrations list. Right unless a registration is out of date.">Inferred runs</span> <select id="inferred"><option value="0">exclude</option>
     <option value="1">include</option></select></label>
   <label>Transport <select id="transport"><option value="">any</option>
     <option value="quic">raw QUIC</option><option value="webtransport">WebTransport</option>
@@ -114,7 +115,7 @@ function draw() {
       d += (pen ? "L" : "M") + xs(i).toFixed(1) + "," + ys(v).toFixed(1);
       pen = true; if (first === null) first = i; last = i;
     });
-    if (first !== null) a = d.replace(/^M/, "M") + `L${xs(last)},${H - B}L${xs(first)},${H - B}Z`;
+    if (first !== null) a = d + `L${xs(last)},${H - B}L${xs(first)},${H - B}Z`;
     const ticks = [0, Math.floor(n / 2), n - 1].filter((v, i, s) => n && s.indexOf(v) === i);
     const div = document.createElement("div");
     div.className = "chart";

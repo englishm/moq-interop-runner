@@ -236,16 +236,17 @@ def cmd_pages(a):
         rate = f"{100 * p / (p + fl):.0f}%" if p + fl else "–"
         rid = html.escape(run["id"])
         rows.append(f'<tr><td><a href="results/{rid}/report.html">{rid}</a></td>'
-                    f'<td>{html.escape(run["target"])}</td><td>{len(run["rows"])}</td>'
-                    f"<td>{p}</td><td>{fl}</td><td>{rate}</td><td>{len(impls)}</td>"
-                    f"<td>{len(cells)}</td></tr>")
+                    f'<td>{html.escape(run["target"])}</td><td class="n">{len(run["rows"])}</td>'
+                    f'<td class="n">{p}</td><td class="n">{fl}</td><td class="n">{rate}</td>'
+                    f'<td class="n">{len(impls)}</td><td class="n">{len(cells)}</td></tr>')
     body = ("<h1>Run History</h1>"
             f'<p class="meta">{len(trends["runs"])} published runs, newest first. Tests: passed and '
             "failed across all runs; a failed run with no TAP output counts as one failure. "
             "Implementations and cells count those with at least one test that ran.</p>"
             '<div class="scroll"><table class="stats"><thead><tr><th>Run</th><th>Target</th>'
-            "<th>Runs</th><th>Passed</th><th>Failed</th><th>Pass rate</th><th>Impls</th>"
-            f"<th>Cells</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>")
+            + "".join(f'<th class="n">{h}</th>'
+                      for h in ("Runs", "Passed", "Failed", "Pass rate", "Impls", "Cells"))
+            + f"</tr></thead><tbody>{''.join(rows)}</tbody></table></div>")
     with open(os.path.join(site, "history.html"), "w", encoding="utf-8") as f:
         f.write(pd.page("MoQT Interop History", pd.navbar(DRAFTS, "history", "", "per-draft/"), body))
 

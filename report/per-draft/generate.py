@@ -278,11 +278,25 @@ label { color:var(--muted); font-size:.875rem; }
 .legend-line > span { display:inline-flex; align-items:center; gap:.3rem; }
 .legend-line > span[hidden] { display:none; }
 .legend-line .pill { flex:none; min-width:3.6rem; }
-.stats td, .stats th { padding:.3rem .6rem; }
+.stats { font-size:1rem; font-variant-numeric:tabular-nums; }
+.stats td, .stats th { padding:.35rem .75rem; }
+.stats .n { text-align:right; }
+.stats td.why { white-space:nowrap; }
+table + .legend { margin-top:.5rem; }
+.tip { text-decoration:underline dotted; text-underline-offset:3px; cursor:help; }
 """
 
 TRANSPORT = {"quic": "QUIC", "webtransport": "H3/WT"}
 TP = {"quic": "Q", "webtransport": "W"}
+INFERRED_TIP = ("Inferred draft: the client did not report the draft it negotiated, so the run is "
+                "placed at the only draft both registrations list. Right unless a registration "
+                "is out of date.")
+RELAY_TIP = ("Runs against registered public relay endpoints. They also depend on the live "
+             "deployment and the network path, so they inform but are not authoritative.")
+
+
+def hover(text, title):
+    return f'<span class="tip" title="{html.escape(title)}">{html.escape(text)}</span>'
 
 
 def run_label(run):
@@ -303,8 +317,8 @@ def pill(run):
     tip = [f"{run['client']} → {run['relay']} {run['mode']}", run["target"]]
     tip.append({"confined": f"confined run, pinned to draft-{run['draft']} ({run.get('confined')})",
                 "reported": f"client reported draft-{run['draft']}",
-                "inferred": f"inferred: draft-{run['draft']} is the only draft both sides "
-                              "register; the client reported no version",
+                "inferred": f"inferred draft-{run['draft']}: the client reported no draft; "
+                              "it is the only draft both registrations list",
                 "unplaced": f"draft unknown: {run.get('reason', '')}"}[run["basis"]])
     if run["status"] == "skip":
         tip.append(run["skip_reason"])
@@ -374,8 +388,8 @@ def legend():
     items = [pl("pass", "Q", "7/7") + pl("partial", "W", "5/7") + pl("fail", "Q", "0/7")
              + " all / some / none passed; Q = raw QUIC, W = H3/WT",
              pl("pass", "Q", "7/7") + " docker",
-             pl("pass relay", "Q", "7/7") + " public relay",
-             pl("pass inferred", "Q", "7/7") + " inferred draft",
+             pl("pass relay", "Q", "7/7") + hover("public relay", RELAY_TIP),
+             pl("pass inferred", "Q", "7/7") + hover("inferred draft", INFERRED_TIP),
              "hover a pill for details"]
     flag = ('<span class="lg-badge"><span class="badge">D22</span> draft tested</span>'
             '<span class="lg-mismatch"><span class="badge mismatch">D18≠22</span>'
@@ -386,10 +400,10 @@ def legend():
 
 def toggles(remote):
     out = ('<div class="toggles"><label><input type="checkbox" data-toggle="show-inferred"> '
-           "Show inferred</label>")
+           + hover("Show inferred", INFERRED_TIP) + "</label>")
     if remote:
-        out += ('<label><input type="checkbox" data-toggle="show-remote"> Show relay runs '
-                "(public endpoints)</label>")
+        out += ('<label><input type="checkbox" data-toggle="show-remote"> '
+                + hover("Show relay runs (public endpoints)", RELAY_TIP) + "</label>")
     return out + "</div>"
 
 
@@ -420,7 +434,8 @@ function refresh() {
     b.textContent = !any || draft ? "" : ds.length ? "D" + ds.join("≠") : PUBLIC_PAGE ? "D?" : "";
     td.classList.toggle("badged", !!b.textContent);
     td.classList.toggle("tall", flag);
-    b.title = flag ? ds.map(d => "draft-" + d + ":\\n  " + by[d].join("\\n  ")).join("\\n") : "";
+    b.title = flag ? ds.map(d => "draft-" + d + ":\\n  " + by[d].join("\\n  ")).join("\\n") :
+      b.textContent === "D?" ? "draft unknown: hover a pill for the reason" : "";
     td.dataset.shown = any ? 1 : 0;
   });
   const table = document.querySelector("table.matrix");
@@ -437,7 +452,8 @@ function refresh() {
     p.hidden = !(p.dataset.missing.split(" ").includes(draft) || !draft);
   });
   const h = document.getElementById("view-title");
-  if (h && !PUBLIC_PAGE) h.textContent = "MoQT Interop " + (draft ? "at draft-" + draft : "by Draft");
+  if (h && !PUBLIC_PAGE) document.title = h.textContent =
+    "MoQT Interop " + (draft ? "at draft-" + draft : "by Draft");
   const c = document.getElementById("view-cells");
   if (c) c.textContent = n + " cells shown";
 }
@@ -525,10 +541,10 @@ def summary(model, drafts):
     for d in drafts:
         rs = [r for r in runs if r["draft"] == d]
         rows.append(f'<tr><td><a href="?draft={d}">draft-{d}</a></td>'
-                    f"<td>{cells(rs, ['docker'], strict)}</td>"
-                    f"<td>{cells(rs, ['docker'], strict + ('inferred',))}</td>"
-                    f"<td>{cells(rs, ['docker', 'remote'], strict + ('inferred',))}</td>"
-                    + "".join(f"<td>{sum(r['basis'] == b for r in rs)}</td>"
+                    f'<td class="n">{cells(rs, ["docker"], strict)}</td>'
+                    f'<td class="n">{cells(rs, ["docker"], strict + ("inferred",))}</td>'
+                    f'<td class="n">{cells(rs, ["docker", "remote"], strict + ("inferred",))}</td>'
+                    + "".join(f'<td class="n">{sum(r["basis"] == b for r in rs)}</td>'
                               for b in ("reported", "inferred", "confined")) + "</tr>")
     other = {}
     for r in runs:
@@ -539,19 +555,29 @@ def summary(model, drafts):
     for r in unplaced:
         reasons.setdefault(r["reason"], []).append(r)
     ul = "".join(
-        f"<tr><td>{len(v)}</td><td>{html.escape(k)}</td><td>"
+        f'<tr><td class="n">{len(v)}</td><td class="why">{html.escape(k)}</td><td>'
         + html.escape(", ".join(sorted({x['client'] for x in v}))) + "</td></tr>"
         for k, v in sorted(reasons.items(), key=lambda kv: -len(kv[1])))
+
+    def th(text, title):
+        return f'<th class="n">{hover(text, title)}</th>'
+
+    head = (th("Cells (default)", "Client × relay cells with a docker run whose client reported "
+                                  "this draft, or a confined run.")
+            + th("+ inferred", "Adds docker runs with an inferred draft. " + INFERRED_TIP)
+            + th("+ relay runs", "Adds runs against public relay endpoints, reported or inferred.")
+            + th("Reported runs", "Runs whose client reported negotiating this draft.")
+            + th("Inferred runs", INFERRED_TIP)
+            + th("Confined runs", "Runs pinned to this draft: one side was held to it (ADR 004)."))
     return ("<h2>Coverage by draft</h2>"
-            '<table class="stats"><thead><tr><th>Draft</th><th>Cells (default)</th>'
-            "<th>+ inferred</th><th>+ relay runs</th><th>Reported runs</th><th>Inferred runs</th>"
-            "<th>Confined runs</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table>"
+            f'<table class="stats"><thead><tr><th>Draft</th>{head}'
+            "</tr></thead><tbody>" + "".join(rows) + "</tbody></table>"
             + ('<p class="legend">Placed at drafts without a view: '
                + ", ".join(f"draft-{k}: {v}" for k, v in sorted(other.items())) + "</p>"
                if other else "")
             + f"<h2>Unplaced runs ({len(unplaced)})</h2>"
             '<p class="legend">Runs no view shows, by reason, with the clients involved.</p>'
-            '<table class="stats"><thead><tr><th>Runs</th><th>Reason</th><th>Clients</th></tr>'
+            '<table class="stats"><thead><tr><th class="n">Runs</th><th>Reason</th><th>Clients</th></tr>'
             f"</thead><tbody>{ul}</tbody></table>")
 
 
