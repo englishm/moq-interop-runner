@@ -25,14 +25,16 @@ nav a.current { outline:1px solid var(--link); }
 table { border-collapse:collapse; font-size:.8rem; }
 th, td { border:1px solid var(--line); padding:.3rem .4rem; vertical-align:top; }
 th { background:var(--card); position:sticky; top:0; }
-thead th.relay { writing-mode:vertical-rl; transform:rotate(180deg); white-space:nowrap; text-align:left; }
-td.client { white-space:nowrap; font-weight:600; background:var(--card); }
+thead th { vertical-align:middle; }
+thead th.relay { width:1px; text-align:center; font-size:.9rem; font-weight:700; }
+td.client { white-space:nowrap; font-size:.9rem; font-weight:700; background:var(--card);
+  text-align:center; vertical-align:middle; }
 td.cell { position:relative; }
 td.cell.badged { padding-right:1.55rem; }
 td.cell.badged .pills { min-height:1.9rem; }
 td.cell.tall .pills { min-height:3.4rem; }
 .pills { display:grid; grid-template-columns:auto auto; gap:3px .35rem; align-items:center;
-  justify-items:stretch; justify-content:start; align-content:start; }
+  justify-items:stretch; justify-content:center; align-content:start; }
 .trow { display:contents; }
 .trow.off { display:none; }
 .slot { display:flex; gap:.25rem; }
@@ -69,7 +71,12 @@ label { color:var(--muted); font-size:.875rem; }
 .legend-line > span { display:inline-flex; align-items:center; gap:.3rem; }
 .legend-line > span[hidden] { display:none; }
 .legend-line .pill { flex:none; min-width:3.6rem; }
-.stats td, .stats th { padding:.3rem .6rem; }
+.stats { font-size:1rem; font-variant-numeric:tabular-nums; }
+.stats td, .stats th { padding:.35rem .75rem; }
+.stats .n { text-align:right; }
+.stats td.why { white-space:nowrap; }
+table + .legend { margin-top:.5rem; }
+.tip { text-decoration:underline dotted; text-underline-offset:3px; cursor:help; }
 
 .filters { display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin:1rem 0; align-items:end; }
 .filters label { display:flex; flex-direction:column; gap:.15rem; }
@@ -86,6 +93,7 @@ svg .axis { stroke:var(--line); }
 svg text { fill:var(--muted); font-size:10px; }
 svg .cursor { stroke:var(--muted); stroke-dasharray:2 2; }
 #tip { min-height:1.5rem; color:var(--muted); font-size:.85rem; }
+.charts + .legend { margin-top:.75rem; }
 </style>
 </head>
 <body><div class="container">
@@ -105,7 +113,7 @@ document.querySelectorAll("select.draft-select").forEach(sel => {
     <option value="client">client</option><option value="relay">relay</option></select></label>
   <label>Draft <select id="draft"><option value="">any</option><option>16</option>
     <option>18</option><option>22</option><option value="0">unplaced</option></select></label>
-  <label>Inferred runs <select id="inferred"><option value="0">exclude</option>
+  <label><span class="tip" title="Inferred draft: the client did not report the draft it negotiated, so the run is placed at the only draft both registrations list. Right unless a registration is out of date.">Inferred runs</span> <select id="inferred"><option value="0">exclude</option>
     <option value="1">include</option></select></label>
   <label>Transport <select id="transport"><option value="">any</option>
     <option value="quic">raw QUIC</option><option value="webtransport">WebTransport</option>
@@ -186,7 +194,7 @@ function draw() {
       d += (pen ? "L" : "M") + xs(i).toFixed(1) + "," + ys(v).toFixed(1);
       pen = true; if (first === null) first = i; last = i;
     });
-    if (first !== null) a = d.replace(/^M/, "M") + `L${xs(last)},${H - B}L${xs(first)},${H - B}Z`;
+    if (first !== null) a = d + `L${xs(last)},${H - B}L${xs(first)},${H - B}Z`;
     const ticks = [0, Math.floor(n / 2), n - 1].filter((v, i, s) => n && s.indexOf(v) === i);
     const div = document.createElement("div");
     div.className = "chart";
