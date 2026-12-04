@@ -27,26 +27,37 @@ th, td { border:1px solid var(--line); padding:.3rem .4rem; vertical-align:top; 
 th { background:var(--card); position:sticky; top:0; }
 thead th.relay { writing-mode:vertical-rl; transform:rotate(180deg); white-space:nowrap; text-align:left; }
 td.client { white-space:nowrap; font-weight:600; background:var(--card); }
-td.cell { position:relative; padding-right:1.1rem; }
-.pills { display:grid; grid-template-columns:auto auto auto; gap:2px .3rem; align-items:center;
-  justify-items:start; }
+td.cell { position:relative; }
+td.cell.badged { padding-right:1.55rem; }
+td.cell.badged .pills { min-height:1.9rem; }
+td.cell.tall .pills { min-height:3.4rem; }
+.pills { display:grid; grid-template-columns:auto auto; gap:3px .35rem; align-items:center;
+  justify-items:stretch; justify-content:start; align-content:start; }
 .trow { display:contents; }
 .trow.off { display:none; }
-.tr { text-align:right; justify-self:end; color:var(--muted); font-size:.65rem; }
 .slot { display:flex; gap:.25rem; }
-.slot:empty::before { content:""; }
-.pill { display:inline-block; border-radius:4px; padding:0 .3rem; white-space:nowrap; color:#0f172a;
-  font-variant-numeric:tabular-nums; border:1px solid transparent; }
+.run { display:flex; flex:1; }
+.slot.docker { grid-column:1; } .slot.relay { grid-column:2; }
+.pill { display:flex; flex:1; min-width:4.4rem; align-items:stretch; border-radius:4px; overflow:hidden;
+  white-space:nowrap; color:#0f172a; font-variant-numeric:tabular-nums; border:1px solid transparent;
+  line-height:1.6; }
+.pill .tp { color:#000; font-size:.7rem; font-weight:800; padding:0 .1rem 0 .4rem;
+  display:flex; align-items:center; }
+.pill .fr { flex:1; text-align:right; padding:0 .4rem 0 .3rem; color:#1e293b; font-weight:500; }
 .pill.pass { background:var(--pass); } .pill.partial { background:var(--partial); }
-.pill.fail { background:var(--fail); } .pill.skip, .pill.none { background:var(--line); color:var(--muted); }
-.pill.inferred { border:1.5px dashed #0f172a; }
+.pill.fail { background:var(--fail); }
+.pill.skip, .pill.none { background:var(--line); }
+.pill.skip .tp, .pill.skip .fr, .pill.none .tp, .pill.none .fr { color:var(--muted); }
+.pill.inferred { border:1.5px dashed #e2e8f0; }
 .pill.relay { outline:1.5px solid var(--frame); outline-offset:1px; }
 .pill .b { font-size:.65rem; margin-left:.2rem; }
-.badge { position:absolute; right:1px; top:3px; writing-mode:vertical-rl; font-size:.6rem;
-  line-height:1; color:var(--muted); white-space:nowrap; letter-spacing:.02em; }
-.badge.mismatch { color:#0f172a; background:var(--fail); border-radius:2px; padding:2px 1px; }
+.badge { position:absolute; top:3px; bottom:3px; right:3px; width:1rem; writing-mode:vertical-rl;
+  display:flex; align-items:center; justify-content:center; font-size:.62rem; font-weight:700;
+  line-height:1; background:#35597a; color:#e2e8f0; border-radius:3px; white-space:nowrap; }
+.badge.mismatch { border:1.5px solid var(--fail); color:#fecaca; }
 .badge:empty { display:none; }
-.legend-line .badge { position:static; writing-mode:horizontal-tb; font-size:.7rem; padding:0 .25rem; }
+.legend-line .badge { position:static; writing-mode:horizontal-tb; width:auto; display:inline-flex;
+  padding:.1rem .3rem; font-size:.7rem; }
 .off-draft { display:none; }
 body:not(.show-inferred) .inferred-run { display:none; }
 body:not(.show-remote) .remote-run, body:not(.show-remote) .slot.relay { display:none; }
@@ -56,6 +67,8 @@ label { color:var(--muted); font-size:.875rem; }
 .legend-line { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem .9rem; margin-bottom:1rem;
   font-size:.8rem; color:var(--muted); }
 .legend-line > span { display:inline-flex; align-items:center; gap:.3rem; }
+.legend-line > span[hidden] { display:none; }
+.legend-line .pill { flex:none; min-width:3.6rem; }
 .stats td, .stats th { padding:.3rem .6rem; }
 
 .filters { display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin:1rem 0; align-items:end; }
@@ -76,7 +89,7 @@ svg .cursor { stroke:var(--muted); stroke-dasharray:2 2; }
 </style>
 </head>
 <body><div class="container">
-<nav class="site"><a href="index.html">Latest</a><select class="draft-select" data-href="per-draft/index.html" aria-label="Per-draft view"><option value="-" selected hidden>Per draft</option><option value="">Per draft: All drafts</option><option value="18">Per draft: 18</option><option value="20">Per draft: 20</option><option value="22">Per draft: 22</option></select><a href="per-draft/open-relays.html">Public endpoints</a><a href="history.html">History</a><a href="trends.html" class="current">Trends</a></nav><script>
+<nav class="site"><a href="index.html">Latest</a><select class="draft-select" data-href="per-draft/index.html" aria-label="Per-draft view"><option value="-" selected hidden>Per draft</option><option value="">Per draft: All drafts</option><option value="16">Per draft: 16</option><option value="18">Per draft: 18</option><option value="22">Per draft: 22</option></select><a href="per-draft/open-relays.html">Public endpoints</a><a href="history.html">History</a><a href="trends.html" class="current">Trends</a></nav><script>
 document.querySelectorAll("select.draft-select").forEach(sel => {
   sel.addEventListener("change", () => {
     if (window.PER_DRAFT) return window.PER_DRAFT(sel.value);
@@ -90,8 +103,8 @@ document.querySelectorAll("select.draft-select").forEach(sel => {
   <label>Implementation <select id="impl"><option value="">any</option></select></label>
   <label>as <select id="role"><option value="either">client or relay</option>
     <option value="client">client</option><option value="relay">relay</option></select></label>
-  <label>Draft <select id="draft"><option value="">any</option><option>18</option>
-    <option>20</option><option>22</option><option value="0">unplaced</option></select></label>
+  <label>Draft <select id="draft"><option value="">any</option><option>16</option>
+    <option>18</option><option>22</option><option value="0">unplaced</option></select></label>
   <label>Inferred runs <select id="inferred"><option value="0">exclude</option>
     <option value="1">include</option></select></label>
   <label>Transport <select id="transport"><option value="">any</option>
