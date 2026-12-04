@@ -40,8 +40,9 @@ it aligns with the content. Every page is left-justified: the report's
 container loses its centred 1200px cap (`.container { max-width: none; }`,
 one line in each of `generate-report.sh`'s style blocks), so the content
 starts at the left padding like the nav and a wide matrix extends to the
-right instead of pushing the page off centre. The per-draft, history and
-trends pages use the same layout. Its "All Runs"
+right instead of pushing the page off centre. Its matrix cells no longer wrap
+(`.matrix td { white-space: nowrap; }`), so a version tag stays beside its
+pill. The per-draft, history and trends pages use the same layout. Its "All Runs"
 link points at `history.html`. Older reports are not rewritten: their back
 link already resolves to the site root, which now shows the latest run and the
 nav.
@@ -78,6 +79,14 @@ changes, for the maintainer:
   `D18≠22` and a red border for a cell whose endpoints negotiated different
   drafts in place of `18/22`; the transport inside the pill as a bold `Q` or
   `W`; public-endpoint pills outlined as on the per-draft pages.
+
+### PR previews
+
+`report-preview.yml` renders a pull request's site from its code and the
+newest published runs when a maintainer applies the `preview` label, with
+read-only permissions. `report-preview-publish.yml`, triggered by its
+completion, copies the rendered files to `previews/pr-<N>/` on gh-pages
+without running PR code, and removes them when the PR closes.
 
 ### Trends data
 

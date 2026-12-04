@@ -3,7 +3,8 @@
 **Date:** 2026-12-02
 
 **Status:** Proposed. Additional pages beside the nightly Interop Report; the
-report, `generate-report.sh` and `run-interop-tests.sh` are unchanged.
+report's content and `run-interop-tests.sh` are unchanged, and
+`generate-report.sh` changes only its layout (ADR 005).
 
 ## Problem
 
@@ -100,7 +101,8 @@ whose client contradicts the pin is unplaced, not shown at the pin.
   (`D?` when unplaced).
 - A one-line legend covers the essentials (colors, `Q`/`W`, docker vs outlined
   public relay, dashed inferred, the draft badge and mismatch flag); the detail is in each pill's
-  hover.
+  hover. The toggles, the inferred and public relay legend items and the
+  coverage headers explain themselves on hover (dotted underline).
   Toggles persist per viewer in `localStorage`.
 
 The generator is Python 3 standard library only and renders the 757-run
@@ -165,8 +167,8 @@ others need the compose override.
 Two generator calls in `interop-report.yml`'s `publish` step, after
 `generate-report.sh` (full step in ADR 005): one into
 `results/<ts>/per-draft/`, one into `per-draft/` with `--log-base`. They run
-no tests and need only the runner's `python3`. The `dry-run-report` job gets the same step, so PRs that
-touch `report/per-draft/` render a preview artifact.
+no tests and need only the runner's `python3`. The `dry-run-report` job gets
+the same step. PR previews are separate (ADR 005).
 
 ### Confined runs in CI
 
