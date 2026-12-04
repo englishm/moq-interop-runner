@@ -168,7 +168,7 @@ Two generator calls in `interop-report.yml`'s `publish` step, after
 `generate-report.sh` (full step in ADR 005): one into
 `results/<ts>/per-draft/`, one into `per-draft/` with `--log-base`. They run
 no tests and need only the runner's `python3`. The `dry-run-report` job gets
-the same step. PR previews are separate (ADR 005).
+the same step.
 
 ### Confined runs in CI
 
