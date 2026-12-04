@@ -233,7 +233,7 @@ table { border-collapse:collapse; font-size:.8rem; }
 th, td { border:1px solid var(--line); padding:.3rem .4rem; vertical-align:top; }
 th { background:var(--card); position:sticky; top:0; }
 thead th { vertical-align:middle; }
-thead th.relay { text-align:center; font-size:.9rem; font-weight:700; }
+thead th.relay { width:1px; text-align:center; font-size:.9rem; font-weight:700; }
 td.client { white-space:nowrap; font-size:.9rem; font-weight:700; background:var(--card);
   text-align:center; vertical-align:middle; }
 td.cell { position:relative; }
@@ -241,7 +241,7 @@ td.cell.badged { padding-right:1.55rem; }
 td.cell.badged .pills { min-height:1.9rem; }
 td.cell.tall .pills { min-height:3.4rem; }
 .pills { display:grid; grid-template-columns:auto auto; gap:3px .35rem; align-items:center;
-  justify-items:stretch; justify-content:start; align-content:start; }
+  justify-items:stretch; justify-content:center; align-content:start; }
 .trow { display:contents; }
 .trow.off { display:none; }
 .slot { display:flex; gap:.25rem; }
