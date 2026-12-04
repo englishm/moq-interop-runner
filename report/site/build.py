@@ -233,10 +233,16 @@ def cmd_pages(a):
     with open(os.path.join(site, "index.html"), "w", encoding="utf-8") as f:
         f.write(report)
 
-    with open(os.path.join(site, "trends.json")) as f:
-        trends = json.load(f)
+    runs = []
+    base = os.path.join(site, "results")
+    for rid in sorted(os.listdir(base), reverse=True):
+        path = os.path.join(base, rid, "stats.json")
+        if TS_RE.match(rid) and os.path.isfile(path):
+            with open(path) as f:
+                st = json.load(f)
+            runs.append({"id": rid, "target": st["target"], "rows": st["rows"]})
     rows = []
-    for run in reversed(trends["runs"]):
+    for run in runs:
         p = sum(r[6] for r in run["rows"])
         fl = sum(r[7] for r in run["rows"])
         ran = [r for r in run["rows"] if r[6] + r[7] > 0]
@@ -249,7 +255,7 @@ def cmd_pages(a):
                     f'<td class="n">{p}</td><td class="n">{fl}</td><td class="n">{rate}</td>'
                     f'<td class="n">{len(impls)}</td><td class="n">{len(cells)}</td></tr>')
     body = ("<h1>Run History</h1>"
-            f'<p class="meta">{len(trends["runs"])} published runs, newest first. Tests: passed and '
+            f'<p class="meta">{len(runs)} published runs, newest first. Tests: passed and '
             "failed across all runs; a failed run with no TAP output counts as one failure. "
             "Implementations and cells count those with at least one test that ran.</p>"
             '<div class="scroll"><table class="stats"><thead><tr><th>Run</th><th>Target</th>'

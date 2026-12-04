@@ -64,7 +64,8 @@ python3 $B pages . --latest "$TIMESTAMP" || mv results/index.html index.html
 rm -f results/index.html
 ```
 
-If `pages` fails, the old run list becomes the index, as today. Only
+If any of these fails, the old run list becomes the index, as today.
+`history.html` lists every run with a `stats.json`; trends cover six months. Only
 `results/<ts>/` is new; `index.html`, `history.html`, `trends.*` and
 `per-draft/` are overwritten. The `dry-run-report` job runs the same lines and
 extends its additive check: no file under an older `results/<ts>/` changes.
@@ -79,14 +80,6 @@ changes, for the maintainer:
   `D18≠22` and a red border for a cell whose endpoints negotiated different
   drafts in place of `18/22`; the transport inside the pill as a bold `Q` or
   `W`; public-endpoint pills outlined as on the per-draft pages.
-
-### PR previews
-
-`report-preview.yml` renders a pull request's site from its code and the
-newest published runs when a maintainer applies the `preview` label, with
-read-only permissions. `report-preview-publish.yml`, triggered by its
-completion, copies the rendered files to `previews/pr-<N>/` on gh-pages
-without running PR code, and removes them when the PR closes.
 
 ### Trends data
 
