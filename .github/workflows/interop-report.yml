@@ -239,11 +239,24 @@ jobs:
           # Publish step blowing past the 60-min job timeout.
           ./generate-report.sh "results/$TIMESTAMP"
 
-          mv results/index.html index.html
-          # Safer replacement: only modify hrefs that look like dates (YYYY-)
-          sed -i 's|href="\([0-9]\{4\}-\)|href="results/\1|g' index.html
           # Fix back-links in detail reports: index.html moved from results/ to site root
           sed -i 's|href="../index.html"|href="../../index.html"|g' results/*/report.html
+
+          # Site pages (ADR 005). If they fail, the run list stays the index.
+          B=../main/report/site/build.py
+          G=../main/report/per-draft/generate.py
+          if ! ( set -e
+                 python3 "$B" stats "results/$TIMESTAMP"
+                 python3 "$G" "results/$TIMESTAMP" --out "results/$TIMESTAMP/per-draft" --site-root ../../../
+                 python3 "$G" "results/$TIMESTAMP" --out per-draft --log-base "../results/$TIMESTAMP" --site-root ../
+                 python3 "$B" trends .
+                 python3 "$B" pages . --latest "$TIMESTAMP" ); then
+            echo "::warning title=Site pages::build failed; the run list stays the index"
+            mv results/index.html index.html
+            # Safer replacement: only modify hrefs that look like dates (YYYY-)
+            sed -i 's|href="\([0-9]\{4\}-\)|href="results/\1|g' index.html
+          fi
+          rm -f results/index.html
 
           rm generate-report.sh
           rm -rf lib
@@ -313,8 +326,18 @@ jobs:
           rm generate-report.sh
           rm -rf lib
 
-          # Assert additive: no PRE-EXISTING detail report may be modified.
-          modified_existing=$(git diff --name-only -- 'results/**/report.html' \
+          # Site pages, as in publish.
+          python3 ../main/report/site/build.py stats "results/$NEWTS"
+          python3 ../main/report/per-draft/generate.py "results/$NEWTS" \
+            --out "results/$NEWTS/per-draft" --site-root ../../../
+          python3 ../main/report/per-draft/generate.py "results/$NEWTS" \
+            --out per-draft --log-base "../results/$NEWTS" --site-root ../
+          python3 ../main/report/site/build.py trends .
+          python3 ../main/report/site/build.py pages . --latest "$NEWTS"
+          rm -f results/index.html
+
+          # Assert additive: no file under an older run may change.
+          modified_existing=$(git status --porcelain -- results \
             | { grep -v "results/$NEWTS/" || true; } | wc -l | tr -d ' ')
           scanned=$(ls -1d results/*/ | { grep -v "results/$NEWTS/" || true; } | wc -l | tr -d ' ')
 
@@ -325,12 +348,12 @@ jobs:
             echo "|---|---|"
             echo "| Published runs scanned | $scanned |"
             echo "| Generation time (index + 1 new detail) | ${elapsed}s |"
-            echo "| Pre-existing detail reports modified | $modified_existing (expected 0) |"
+            echo "| Files changed under older runs | $modified_existing (expected 0) |"
             echo ""
             if [ "$modified_existing" -eq 0 ]; then
-              echo "✅ **Additive** — regenerating touched only the new run + index."
+              echo "✅ **Additive** — regenerating touched only the new run and the site pages."
             else
-              echo "❌ **Not additive** — $modified_existing existing report(s) rewritten. This is the regression that stalls the nightly."
+              echo "❌ **Not additive** — $modified_existing file(s) under older runs changed. This is the regression that stalls the nightly."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 

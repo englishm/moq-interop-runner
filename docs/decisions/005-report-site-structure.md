@@ -64,7 +64,8 @@ python3 $B pages . --latest "$TIMESTAMP" || mv results/index.html index.html
 rm -f results/index.html
 ```
 
-If `pages` fails, the old run list becomes the index, as today. Only
+If any of these fails, the old run list becomes the index, as today.
+`history.html` lists every run with a `stats.json`; trends cover six months. Only
 `results/<ts>/` is new; `index.html`, `history.html`, `trends.*` and
 `per-draft/` are overwritten. The `dry-run-report` job runs the same lines and
 extends its additive check: no file under an older `results/<ts>/` changes.
