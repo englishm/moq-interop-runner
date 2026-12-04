@@ -32,7 +32,7 @@ _spec = importlib.util.spec_from_file_location(
 pd = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(pd)
 
-DRAFTS = [18, 20, 22]
+DRAFTS = [16, 18, 22]
 TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}_\d{6}$")
 BASIS = ["reported", "inferred", "confined", "unplaced"]
 STATUS = ["pass", "fail", "timeout", "skip"]

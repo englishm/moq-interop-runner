@@ -3,7 +3,7 @@
 
 Usage:
   report/per-draft/generate.py RESULTS_DIR [--pinned DIR]... [--out DIR]
-                               [--drafts 18,20,22] [--config implementations.json]
+                               [--drafts 16,18,22] [--config implementations.json]
                                [--log-base URL] [--site-root HREF]
 
 Writes OUT/index.html (client x relay matrix with a draft dropdown; ?draft=NN
@@ -235,20 +235,22 @@ th { background:var(--card); position:sticky; top:0; }
 thead th.relay { writing-mode:vertical-rl; transform:rotate(180deg); white-space:nowrap; text-align:left; }
 td.client { white-space:nowrap; font-weight:600; background:var(--card); }
 td.cell { position:relative; }
-td.cell.badged { padding-right:1.3rem; }
+td.cell.badged { padding-right:1.55rem; }
 td.cell.badged .pills { min-height:1.9rem; }
 td.cell.tall .pills { min-height:3.4rem; }
 .pills { display:grid; grid-template-columns:auto auto; gap:3px .35rem; align-items:center;
-  justify-items:start; justify-content:start; align-content:start; }
+  justify-items:stretch; justify-content:start; align-content:start; }
 .trow { display:contents; }
 .trow.off { display:none; }
 .slot { display:flex; gap:.25rem; }
+.run { display:flex; flex:1; }
 .slot.docker { grid-column:1; } .slot.relay { grid-column:2; }
-.pill { display:inline-flex; align-items:stretch; border-radius:999px; overflow:hidden; white-space:nowrap;
-  color:#0f172a; font-variant-numeric:tabular-nums; border:1px solid transparent; line-height:1.45; }
-.pill .tp { color:#000; font-size:.7rem; font-weight:800; padding:0 .1rem 0 .45rem;
+.pill { display:flex; flex:1; min-width:4.4rem; align-items:stretch; border-radius:4px; overflow:hidden;
+  white-space:nowrap; color:#0f172a; font-variant-numeric:tabular-nums; border:1px solid transparent;
+  line-height:1.6; }
+.pill .tp { color:#000; font-size:.7rem; font-weight:800; padding:0 .1rem 0 .4rem;
   display:flex; align-items:center; }
-.pill .fr { padding:0 .45rem 0 .25rem; color:#1e293b; font-weight:500; }
+.pill .fr { flex:1; text-align:right; padding:0 .4rem 0 .3rem; color:#1e293b; font-weight:500; }
 .pill.pass { background:var(--pass); } .pill.partial { background:var(--partial); }
 .pill.fail { background:var(--fail); }
 .pill.skip, .pill.none { background:var(--line); }
@@ -273,6 +275,7 @@ label { color:var(--muted); font-size:.875rem; }
   font-size:.8rem; color:var(--muted); }
 .legend-line > span { display:inline-flex; align-items:center; gap:.3rem; }
 .legend-line > span[hidden] { display:none; }
+.legend-line .pill { flex:none; min-width:3.6rem; }
 .stats td, .stats th { padding:.3rem .6rem; }
 """
 
@@ -584,7 +587,7 @@ def main():
     ap.add_argument("results_dir")
     ap.add_argument("--pinned", action="append", default=[], help="confined-run results dir")
     ap.add_argument("--out")
-    ap.add_argument("--drafts", default="18,20,22")
+    ap.add_argument("--drafts", default="16,18,22")
     ap.add_argument("--config", default=os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                                      "..", "..", "implementations.json"))
     ap.add_argument("--log-base", help="URL prefix for log links (default: relative path)")

@@ -9,8 +9,8 @@ report, `generate-report.sh` and `run-interop-tests.sh` are unchanged.
 
 The report has one matrix: a cell per client × relay pair, aggregating every
 endpoint, at whatever draft each run negotiated. Implementations now register
-several drafts (18, 20 and 22 are common), so a reader cannot ask "who
-interoperates at draft-20?" from it. Each pair negotiates one draft per run,
+several drafts (18 and 22 are common), so a reader cannot ask "who
+interoperates at draft-18?" from it. Each pair negotiates one draft per run,
 normally the newest it shares, so drafts below a pair's newest common draft are
 never exercised.
 
@@ -26,11 +26,11 @@ Data from the 2026-12-02 nightly (757 runs, 22 relay shards):
 ## Decision
 
 `report/per-draft/generate.py` renders one client × relay matrix of runs
-placed at the target drafts, default **18, 20 and 22**, from the same results
+placed at the target drafts, default **16, 18 and 22**, from the same results
 directory as the report (`summary.json` and the per-run TAP logs). A draft
 dropdown selects All drafts or one draft; a single-draft view holds only runs
-that ran at that draft, and 20 and 22 are never merged. Drafts 16 and 23 get
-no view.
+that ran at that draft. Draft 20 gets no view: every implementation that
+registers 20 also registers 22, so pairs negotiate 22. Draft 23 gets no view.
 
 ### Placement
 
@@ -58,7 +58,7 @@ whose client contradicts the pin is unplaced, not shown at the pin.
 ### Layout
 
 - `index.html`: the matrix. The nav's Per draft dropdown picks the view:
-  **All drafts** (default) or 18, 20, 22, also reachable as
+  **All drafts** (default) or 16, 18, 22, also reachable as
   `index.html?draft=NN`; `draft-NN.html` redirects there. Rows and columns
   with nothing visible are hidden (sparse by design). By default the matrix
   shows docker runs only, reported or confined: controlled runs with known
@@ -71,8 +71,9 @@ whose client contradicts the pin is unplaced, not shown at the pin.
   - `?relay=1&inferred=1` set the toggles from the URL, over the stored
     state, for links.
 - Cell layout: at most one row per transport, the docker pill then the
-  outlined relay pill. A pill is rounded like the report's, one colour for the
-  result: a bold black `Q` (raw QUIC) or `W` (H3/WT), then the count; the hover
+  outlined relay pill. A pill is a rounded rectangle that fills its slot, one
+  colour for the result: a bold black `Q` (raw QUIC) or `W` (H3/WT), then the
+  count, right-aligned; the hover
   names the full transport. The slots are columns, so a relay pill keeps its
   place when docker has no result for that transport. For a docker relay
   with one endpoint the transport comes from the URL `make test` logged,
@@ -195,6 +196,7 @@ Cells = client × relay pairs with at least one placed run.
 
 | Draft | Possible (clients × relays registered) | Reported only | + inferred | + confined clients |
 |---|---|---|---|---|
+| 16 | 6 × 6 = 36 | 6 | 14 | — |
 | 18 | 16 × 13 = 208 | 48 | 103 | ~171 |
 | 20 | 7 × 4 = 28 | 0 | 0 | ~20 |
 | 22 | 14 × 16 = 224 | 126 | 173 | ~196 |
@@ -202,13 +204,13 @@ Cells = client × relay pairs with at least one placed run.
 The confined column counts client confinement only, assuming every client
 mechanism in the table above is registered, and includes public relays
 reached by confined clients. It leaves out the moqx and moxygen relay
-mechanisms and stays an upper bound until runs confirm it. Draft-20 exists
-only through confined runs.
+mechanisms and stays an upper bound until runs confirm it; draft 16 is not
+estimated. Draft-20 exists only through confined runs.
 
 ## Consequences
 
 - No change to the report, the runner or registrations is required to
-  publish the draft-18 and draft-22 views; draft-20 needs confined runs.
+  publish the draft-16, 18 and 22 views; a draft-20 view needs confined runs.
 - Version reporting is the lever for coverage: 113 runs are unplaced only
   because their client reports nothing while the pair shares several drafts
   (imquic, moq-dev-js, moq5, moqx, moxygen account for most).

@@ -31,7 +31,7 @@ backfilled from the published logs.
 | `results/<ts>/` | `report.html`, `summary.json`, logs, `stats.json`, `per-draft/` | once |
 
 Every generated page carries one nav: Latest · Per draft (one dropdown: All
-drafts, 18, 20, 22) · Public endpoints · History · Trends.
+drafts, 16, 18, 22) · Public endpoints · History · Trends.
 
 `index.html` is a copy of `results/<ts>/report.html` with a
 `<base href="results/<ts>/">`, so the report's relative links resolve into its
@@ -119,7 +119,7 @@ about 2 minutes and the backfill 23 s.
 
 Five small charts, one point per nightly run: tests passed, pass rate, tests
 run (passed + failed), implementations, client × relay cells. Filters:
-implementation as client, relay or either; draft (18, 20, 22, unplaced);
+implementation as client, relay or either; draft (16, 18, 22, unplaced);
 inferred runs on or off (off by default, as in the matrix); transport (raw QUIC, WebTransport, unspecified);
 docker or public endpoint; test case. Filters persist in `localStorage` and
 can be set by query string (`trends.html?impl=…&draft=22`) for links. Hovering
