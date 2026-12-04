@@ -103,9 +103,9 @@ basis, status, passed, failed, skipped (a failed run with no TAP output counts
 one failure), and the indexes of passed and failed tests.
 
 `trends.json` concatenates every `stats.json` with implementations, modes and
-test ids dictionary-encoded. `build.py trends` rebuilds it from all
-`stats.json` files each night (0.7 s for 312 runs), so a corrected run's stats
-take effect without migration.
+test ids dictionary-encoded. `build.py trends` rebuilds it each night from the
+`stats.json` files of the six months before the newest run (0.7 s for 312
+runs), so a corrected run's stats take effect without migration.
 
 | Measure (312 runs, 90,495 rows) | Value |
 |---|---|
@@ -114,8 +114,8 @@ take effect without migration.
 | `trends.json` | 3.7 MB raw, 146 KB gzip |
 | growth per night | ~40 KB raw (~15 MB a year, ~0.6 MB gzip) |
 
-Budget: `trends.json` under 1 MB gzip and its rebuild under 5 s; past that,
-split it by year and load the years in view.
+Budget: `trends.json` under 1 MB gzip and its rebuild under 5 s. The window
+holds it there: 185 runs, 3.3 MB raw, 142 KB gzip.
 
 **Backfill.** One `workflow_dispatch` job: blobless-fetch gh-pages, run
 `build.py backfill . --git-dir . --runner-repo main`, which reads each run's
@@ -128,7 +128,8 @@ about 2 minutes and the backfill 23 s.
 
 Five small charts, one point per nightly run: tests passed, pass rate, tests
 run (passed + failed), implementations, client × relay cells. Filters:
-implementation as client, relay or either; draft (16, 18, 22, unplaced);
+implementation as client, relay or either, listing those `implementations.json`
+registers (an entry renamed since starts at its rename); draft (16, 18, 22, unplaced);
 inferred runs on or off (off by default, as in the matrix); transport (raw QUIC, WebTransport, unspecified);
 docker or public endpoint; test case. Filters persist in `localStorage` and
 can be set by query string (`trends.html?impl=…&draft=22`) for links. Hovering

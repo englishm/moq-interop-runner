@@ -69,10 +69,10 @@ function transportOf(mode) {
 }
 
 function compute() {
-  const impl = $("impl").value === "" ? -1 : +$("impl").value, role = $("role").value;
+  const impl = T.impls.indexOf($("impl").value), role = $("role").value;
   const draft = $("draft").value, inferred = $("inferred").value === "1";
   const transport = $("transport").value, source = $("source").value;
-  const test = $("test").value === "" ? -1 : +$("test").value;
+  const test = T.tests.indexOf($("test").value);
   const modeOk = T.modes.map(m => (!transport || transportOf(m) === transport) &&
     (!source || (m.startsWith("remote") ? "remote" : "docker") === source));
   const infB = T.basis.indexOf("inferred");
@@ -151,9 +151,10 @@ const filters = () => Object.fromEntries(IDS.map(id => [id, $(id).value]));
 
 fetch("trends.json").then(r => r.json()).then(data => {
   T = data;
-  const opts = (sel, names) => names.map((n, i) => [n, i]).sort((x, y) => x[0].localeCompare(y[0]))
-    .forEach(([n, i]) => sel.add(new Option(n, i)));
-  opts($("impl"), T.impls);
+  const reg = new Set(T.registered ?? T.impls.keys());
+  const opts = (sel, names) => [...names].sort((x, y) => x.localeCompare(y))
+    .forEach(n => sel.add(new Option(n)));
+  opts($("impl"), T.impls.filter((n, i) => reg.has(i)));
   opts($("test"), T.tests);
   const saved = (() => { try { return JSON.parse(localStorage.getItem("trends-filters") || "{}"); } catch (e) { return {}; } })();
   const q = new URLSearchParams(location.search);
@@ -163,7 +164,7 @@ fetch("trends.json").then(r => r.json()).then(data => {
   }
   IDS.forEach(id => $(id).addEventListener("change", draw));
   $("meta").textContent = `${T.runs.length} nightly runs, ${T.runs[0]?.id.slice(0, 10)} to ` +
-    `${T.runs[T.runs.length - 1]?.id.slice(0, 10)}; ${T.impls.length} implementations; ${T.tests.length} test ids.`;
+    `${T.runs[T.runs.length - 1]?.id.slice(0, 10)}; ${reg.size} registered implementations; ${T.tests.length} test ids.`;
   draw();
 }).catch(e => {
   $("meta").textContent = "Could not load trends.json (" + e + "). Opened from disk? Serve the " +

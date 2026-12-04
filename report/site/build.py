@@ -8,8 +8,9 @@
       one; with --git-dir, read summaries and logs from REF instead of disk.
       Placement uses implementations.json as of each run, from --runner-repo's
       origin/main history when given.
-  build.py trends SITE_DIR
-      write SITE_DIR/trends.json from every results/<ts>/stats.json.
+  build.py trends SITE_DIR [--config FILE]
+      write SITE_DIR/trends.json from the results/<ts>/stats.json of the six
+      months before the newest run, marking the implementations FILE registers.
   build.py pages SITE_DIR --latest TS
       write SITE_DIR/index.html (TS's report.html with the site nav),
       history.html and trends.html.
@@ -18,6 +19,7 @@ See docs/decisions/005-report-site-structure.md.
 """
 
 import argparse
+import datetime
 import html
 import importlib.util
 import json
@@ -36,6 +38,7 @@ DRAFTS = [16, 18, 22]
 TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}_\d{6}$")
 BASIS = ["reported", "inferred", "confined", "unplaced"]
 STATUS = ["pass", "fail", "timeout", "skip"]
+TRENDS_DAYS = 183
 
 
 def run_stats(run_id, summary, read_log, reg):
@@ -164,8 +167,16 @@ def cmd_backfill(a):
 
 
 def cmd_trends(a):
-    """Merge per-run stats into one dictionary-encoded trends.json."""
+    """Merge recent per-run stats into one dictionary-encoded trends.json."""
     base = os.path.join(a.site_dir, "results")
+    with open(a.config) as f:
+        registered = set(json.load(f)["implementations"])
+    ids = sorted(d for d in os.listdir(base)
+                 if TS_RE.match(d) and os.path.isfile(os.path.join(base, d, "stats.json")))
+    if ids:
+        newest = datetime.date.fromisoformat(ids[-1][:10])
+        since = (newest - datetime.timedelta(days=TRENDS_DAYS)).isoformat()
+        ids = [d for d in ids if d[:10] >= since]
     impls, modes, tests, runs = [], [], [], []
     idx = ({}, {}, {})
 
@@ -175,11 +186,8 @@ def cmd_trends(a):
             table.append(key)
         return d[key]
 
-    for run_id in sorted(os.listdir(base)):
-        path = os.path.join(base, run_id, "stats.json")
-        if not (TS_RE.match(run_id) and os.path.isfile(path)):
-            continue
-        with open(path) as f:
+    for run_id in ids:
+        with open(os.path.join(base, run_id, "stats.json")) as f:
             st = json.load(f)
         tmap = [code(tests, idx[2], t) for t in st["tests"]]
         rows = []
@@ -190,6 +198,7 @@ def cmd_trends(a):
         runs.append({"id": run_id, "target": st["target"], "rows": rows})
     write_json(os.path.join(a.site_dir, "trends.json"),
                {"v": 1, "impls": impls, "modes": modes, "tests": tests,
+                "registered": [i for i, n in enumerate(impls) if n in registered],
                 "basis": BASIS, "status": STATUS, "runs": runs})
     print(f"trends: {len(runs)} runs, {len(impls)} implementations, {len(tests)} test ids",
           file=sys.stderr)
@@ -273,6 +282,7 @@ def main():
     s.add_argument("--force", action="store_true")
     s = sub.add_parser("trends")
     s.add_argument("site_dir")
+    s.add_argument("--config", default=cfg)
     s = sub.add_parser("pages")
     s.add_argument("site_dir")
     s.add_argument("--latest", required=True)
