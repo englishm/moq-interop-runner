@@ -123,7 +123,7 @@ Five small charts, one point per nightly run: tests passed, pass rate, tests
 run (passed + failed), implementations, client × relay cells. Filters:
 implementation as client, relay or either, listing those `implementations.json`
 registers (an entry renamed since starts at its rename); draft (16, 18, 22, unplaced);
-inferred runs on or off (off by default, as in the matrix); transport (raw QUIC, WebTransport, unspecified);
+inferred runs on or off (on by default, as in the matrix); transport (raw QUIC, WebTransport, unspecified);
 docker or public endpoint; test case. Filters persist in `localStorage` and
 can be set by query string (`trends.html?impl=…&draft=22`) for links. Hovering
 shows a run's values; clicking opens its report.
