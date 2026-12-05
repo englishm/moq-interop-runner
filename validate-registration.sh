@@ -16,11 +16,15 @@
 # gated live run.
 #
 # Usage:
-#   ./validate-registration.sh [--base <ref>] [--impl <name>] [--summary <file>]
+#   ./validate-registration.sh [--base <ref>] [--impl <name>] [--summary <file>] [--list-changed]
 #
 #   --base <ref>     Git ref to diff against to find changed impls (default: origin/main)
 #   --impl <name>    Validate this implementation explicitly (skip the git diff)
 #   --summary <file> Append the markdown report here (default: $GITHUB_STEP_SUMMARY, else stdout)
+#   --list-changed   Print the changed implementations, one per line, and exit
+#
+# An implementation is changed when its implementations.json entry differs from
+# the base, or when the PR changes the adapter its Docker image is built from.
 #
 # Exit codes:
 #   0 - Schema valid (warnings may be present)
@@ -35,14 +39,16 @@ SCHEMA_FILE="$SCRIPT_DIR/implementations.schema.json"
 BASE_REF="origin/main"
 EXPLICIT_IMPL=""
 SUMMARY_OUT="${GITHUB_STEP_SUMMARY:-}"
+LIST_CHANGED=false
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --base)    BASE_REF="$2"; shift 2 ;;
         --impl)    EXPLICIT_IMPL="$2"; shift 2 ;;
         --summary) SUMMARY_OUT="$2"; shift 2 ;;
+        --list-changed) LIST_CHANGED=true; shift ;;
         -h|--help)
-            sed -n '2,30p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+            sed -n '2,31p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
             exit 0 ;;
         *) echo "Unknown option: $1" >&2; exit 1 ;;
     esac
@@ -119,6 +125,17 @@ else
         [ "$head_sub" != "$base_sub" ] && CHANGED+=("$key")
     done < <(jq -r '.implementations | keys[]' "$CONFIG_FILE")
 
+    # Keys whose Docker image is built from an adapter directory the PR changes.
+    while IFS= read -r dir; do
+        [ -z "$dir" ] && continue
+        while IFS= read -r key; do
+            [ -z "$key" ] && continue
+            case " ${CHANGED[*]-} " in *" $key "*) ;; *) CHANGED+=("$key") ;; esac
+        done < <(jq -r --arg d "$dir" '.implementations | to_entries[]
+            | select(any(.value.roles[]?; .docker.build.context? == $d)) | .key' "$CONFIG_FILE")
+    done < <(git diff --name-only "$BASE_REF"...HEAD -- adapters/ 2>/dev/null \
+        | cut -d/ -f1-2 | sort -u)
+
     # Keys present in base but gone from HEAD => removed.
     while IFS= read -r key; do
         [ -z "$key" ] && continue
@@ -126,6 +143,13 @@ else
     done < <(printf '%s' "$base_json" \
         | jq -r --slurpfile head "$CONFIG_FILE" \
             '(.implementations // {} | keys) - ($head[0].implementations | keys) | .[]' 2>/dev/null || true)
+fi
+
+if [ "$LIST_CHANGED" = true ]; then
+    for key in ${CHANGED[@]+"${CHANGED[@]}"}; do
+        jq -e --arg k "$key" '.implementations[$k]' "$CONFIG_FILE" >/dev/null && echo "$key"
+    done
+    exit 0
 fi
 
 #############################################################################
