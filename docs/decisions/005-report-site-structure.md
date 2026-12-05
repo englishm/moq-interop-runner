@@ -33,9 +33,9 @@ backfilled from the published logs.
 Every generated page carries one nav: Latest · Per draft (one dropdown: All
 drafts, 16, 18, 22) · Public endpoints · History · Trends.
 
-`index.html` is a copy of `results/<ts>/report.html` with a
-`<base href="results/<ts>/">`, so the report's relative links resolve into its
-run directory unchanged, and the nav inserted at the top of its container so
+`index.html` is a copy of `results/<ts>/report.html` with its relative links
+prefixed by `results/<ts>/` (links within the page stay on it), and the nav
+inserted at the top of its container so
 it aligns with the content. Every page is left-justified: the report's
 container loses its centred 1200px cap (`.container { max-width: none; }`,
 one line in each of `generate-report.sh`'s style blocks), so the content
