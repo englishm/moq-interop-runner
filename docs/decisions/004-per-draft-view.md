@@ -41,11 +41,12 @@ A run is placed at draft D when:
 |---|---|---|
 | reported | the client reported negotiating only D | plain |
 | confined | a confined run pinned to D (see below) whose client reported D or nothing | `P` |
-| inferred | the client reported nothing and D is the only draft both registrations list (a remote endpoint's `draft_version` replaces the relay's list) | dashed border, hidden by default |
+| inferred | the client reported nothing and D is the only draft both registrations list (a remote endpoint's `draft_version` replaces the relay's list) | dashed border |
 
 Everything else is unplaced: runs that reported several drafts, negotiated
 moq-lite, or reported nothing while the pair shares several drafts. Unplaced
-runs are counted by reason below the matrix; no view shows them.
+runs are counted by reason below the matrix; All drafts shows them with a `D?`
+badge, and no single-draft view does.
 
 **Runs that report no version.** The prediction is not used to place a run:
 for pairs sharing several drafts it is wrong for a quarter of the runs that can
@@ -53,7 +54,7 @@ be checked. When the pair shares exactly one draft the run cannot have
 negotiated another unless a registration is stale; on 12-02 that inference
 held for 126 of 130 checkable runs (the four misses: a stale relay
 registration and a remote endpoint behind its `draft_version`). Inferred runs
-are hidden by default; "Show inferred" adds them, with a dashed border. A confined run
+are shown by default, with a dashed border; unticking "Show inferred" hides them. A confined run
 whose client contradicts the pin is unplaced, not shown at the pin.
 
 ### Layout
@@ -62,10 +63,11 @@ whose client contradicts the pin is unplaced, not shown at the pin.
   **All drafts** (default) or 16, 18, 22, also reachable as
   `index.html?draft=NN`; `draft-NN.html` redirects there. Rows and columns
   with nothing visible are hidden (sparse by design). By default the matrix
-  shows docker runs only, reported or confined: controlled runs with known
-  participants. Below it: cells per draft by basis and source, and unplaced
-  runs by reason.
-  - "Show inferred" adds inferred runs, with a dashed border.
+  shows docker runs only: controlled runs with known participants. All drafts
+  also shows runs at drafts without a view and unplaced runs, whose badge reads
+  `D?` (the pill's hover gives the reason). Below it: cells per draft by basis
+  and source, and unplaced runs by reason.
+  - "Show inferred" (on by default) shows inferred runs, with a dashed border.
   - "Show relay runs" adds runs against public relay endpoints, outlined. They
     depend on a live deployment and the network path, so they inform but are
     not authoritative.

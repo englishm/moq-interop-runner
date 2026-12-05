@@ -392,6 +392,7 @@ def legend():
              pl("pass inferred", "Q", "7/7") + hover("inferred draft", INFERRED_TIP),
              "hover a pill for details"]
     flag = ('<span class="lg-badge"><span class="badge">D22</span> draft tested</span>'
+            '<span class="lg-badge"><span class="badge">D?</span> draft unknown</span>'
             '<span class="lg-mismatch"><span class="badge mismatch">D18≠22</span>'
             " runs at different drafts</span>")
     spans = [f"<span>{i}</span>" for i in items]
@@ -420,7 +421,8 @@ function refresh() {
     let any = false;
     td.querySelectorAll(".run").forEach(el => {
       const on = shown(el);
-      if (on && el.dataset.draft) (by[el.dataset.draft] = by[el.dataset.draft] || []).push(el.dataset.label);
+      const d = el.dataset.draft || "?";
+      if (on) (by[d] = by[d] || []).push(el.dataset.label);
       const vis = on && (!draft || el.dataset.draft === draft);
       el.classList.toggle("off-draft", !vis);
       any = any || vis;
@@ -428,13 +430,15 @@ function refresh() {
     td.querySelectorAll(".trow").forEach(r =>
       r.classList.toggle("off", !r.querySelector(".run:not(.off-draft)")));
     // The badge names the cell's draft where the view does not fix it.
-    const ds = Object.keys(by).sort((a, b) => a - b), b = td.querySelector(".badge");
+    const ds = Object.keys(by).sort((a, b) => (a === "?") - (b === "?") || a - b);
+    const b = td.querySelector(".badge");
     const flag = !draft && ds.length > 1;
     b.classList.toggle("mismatch", flag);
-    b.textContent = !any || draft ? "" : ds.length ? "D" + ds.join("≠") : PUBLIC_PAGE ? "D?" : "";
+    b.textContent = !any || draft ? "" : ds.length ? "D" + ds.join("≠") : "";
     td.classList.toggle("badged", !!b.textContent);
     td.classList.toggle("tall", flag);
-    b.title = flag ? ds.map(d => "draft-" + d + ":\\n  " + by[d].join("\\n  ")).join("\\n") :
+    b.title = flag ? ds.map(d => (d === "?" ? "draft unknown" : "draft-" + d) + ":\\n  " +
+      by[d].join("\\n  ")).join("\\n") :
       b.textContent === "D?" ? "draft unknown: hover a pill for the reason" : "";
     td.dataset.shown = any ? 1 : 0;
   });
@@ -467,11 +471,13 @@ if (!PUBLIC_PAGE) {
   draft = Q.get("draft") || "";
   document.querySelectorAll("select.draft-select").forEach(sel => { sel.value = draft; });
 }
-// ?relay=1&inferred=1 override the stored toggles.
+// ?relay=1&inferred=1 override the stored toggles; inferred is on by default.
 const URL_KEYS = {"show-remote": "relay", "show-inferred": "inferred"};
 document.querySelectorAll("[data-toggle]").forEach(cb => {
   const k = cb.dataset.toggle, q = Q.get(URL_KEYS[k]);
-  try { cb.checked = localStorage.getItem("perdraft-" + k) === "1"; } catch (e) {}
+  let stored = null;
+  try { stored = localStorage.getItem("perdraft-" + k); } catch (e) {}
+  cb.checked = stored === null ? k === "show-inferred" : stored === "1";
   if (q !== null) cb.checked = q === "1";
   B.toggle(k, cb.checked);
   cb.addEventListener("change", () => {
@@ -562,9 +568,10 @@ def summary(model, drafts):
     def th(text, title):
         return f'<th class="n">{hover(text, title)}</th>'
 
-    head = (th("Cells (default)", "Client × relay cells with a docker run whose client reported "
-                                  "this draft, or a confined run.")
-            + th("+ inferred", "Adds docker runs with an inferred draft. " + INFERRED_TIP)
+    head = (th("Reported cells", "Client × relay cells with a docker run whose client reported "
+                                 "this draft, or a confined run.")
+            + th("+ inferred", "Adds docker runs with an inferred draft (the default view). "
+                 + INFERRED_TIP)
             + th("+ relay runs", "Adds runs against public relay endpoints, reported or inferred.")
             + th("Reported runs", "Runs whose client reported negotiating this draft.")
             + th("Inferred runs", INFERRED_TIP)
@@ -572,22 +579,23 @@ def summary(model, drafts):
     return ("<h2>Coverage by draft</h2>"
             f'<table class="stats"><thead><tr><th>Draft</th>{head}'
             "</tr></thead><tbody>" + "".join(rows) + "</tbody></table>"
-            + ('<p class="legend">Placed at drafts without a view: '
+            + ('<p class="legend">Placed at drafts without a view (All drafts shows them): '
                + ", ".join(f"draft-{k}: {v}" for k, v in sorted(other.items())) + "</p>"
                if other else "")
             + f"<h2>Unplaced runs ({len(unplaced)})</h2>"
-            '<p class="legend">Runs no view shows, by reason, with the clients involved.</p>'
+            '<p class="legend">By reason, with the clients involved. All drafts shows them '
+            "with a D? badge; the single-draft views do not.</p>"
             '<table class="stats"><thead><tr><th class="n">Runs</th><th>Reason</th><th>Clients</th></tr>'
             f"</thead><tbody>{ul}</tbody></table>")
 
 
 def render_matrix(model, drafts, root):
-    runs = [r for r in model["runs"] if r["draft"] in drafts]
+    runs = model["runs"]
     body = ('<h1 id="view-title">MoQT Interop by Draft</h1>'
             f'<p class="meta">Nightly {html.escape(model["run"]["timestamp"])} · '
             '<span id="view-cells"></span>. Pick a draft in the nav; All drafts shows every '
-            "placed run with its cell's draft badge. By default only docker runs the client "
-            "reported (or confined runs) are shown.</p>"
+            "run with its cell's draft badge, D? where the draft is unknown (hover a pill for "
+            "the reason). By default docker runs are shown, inferred drafts dashed.</p>"
             + toggles(remote=True) + legend() + matrix(runs)
             + ('<p class="meta empty-note" data-missing="'
                + " ".join(str(d) for d in drafts if not any(r["draft"] == d for r in runs))
