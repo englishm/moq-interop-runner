@@ -140,6 +140,17 @@ To register a new implementation (or add endpoints to an existing one):
 3. **Test** — `make interop-relay RELAY=your-impl`
 4. **Open a PR**
 
+The PR gets two checks. The first validates `implementations.json` against the
+schema, lists the pairs the nightly would run, and checks that the images
+exist. The second, `pr-smoke.py`, runs each added or changed registration
+(including a change to the adapter its image is built from) against the two
+Docker counterparts that share a draft with it and passed the most tests in the
+latest nightly. It fails if none of those pairs passes a test, or if a client
+reports a draft the two sides do not both register. A client that reports no
+draft, an image that cannot be pulled, and single test failures are warnings.
+After `git fetch origin gh-pages`, `python3 pr-smoke.py --impl your-impl --plan`
+shows the pairs it would run.
+
 The minimal entry for a relay with a public endpoint:
 
 ```json
