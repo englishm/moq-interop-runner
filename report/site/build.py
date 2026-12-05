@@ -223,12 +223,12 @@ def cmd_pages(a):
     site, ts = a.site_dir, a.latest
     with open(os.path.join(site, "results", ts, "report.html"), encoding="utf-8") as f:
         report = f.read()
-    # Relative links in the run report resolve into its own directory.
-    report = report.replace("<head>", f'<head><base href="results/{ts}/">', 1)
+    # Relative links point into the run directory; fragment links stay on this page.
+    report = re.sub(r'href="(?![#/]|\.\./|[a-z][a-z0-9+.-]*:)', f'href="results/{ts}/', report)
     report = report.replace("</head>", NAV_CSS + "</head>", 1)
-    report = re.sub(r'href="(\.\./)+index\.html"', 'href="../../history.html"', report)
+    report = re.sub(r'href="(\.\./)+index\.html"', 'href="history.html"', report)
     # Inside the container, so the nav aligns with the content.
-    report = re.sub(r'(<div class="container">)', lambda m: m.group(1) + site_nav("latest", "../../"),
+    report = re.sub(r'(<div class="container">)', lambda m: m.group(1) + site_nav("latest", ""),
                     report, count=1)
     with open(os.path.join(site, "index.html"), "w", encoding="utf-8") as f:
         f.write(report)

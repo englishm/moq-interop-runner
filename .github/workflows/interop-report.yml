@@ -336,6 +336,19 @@ jobs:
           python3 ../main/report/site/build.py pages . --latest "$NEWTS"
           rm -f results/index.html
 
+          # Every landing-page link resolves: fragments to an id, relative paths to a file.
+          python3 - <<'PY'
+          import os, re, sys
+          page = open("index.html", encoding="utf-8").read()
+          ids = set(re.findall(r'id="([^"]+)"', page))
+          links = re.findall(r'href="([^"]+)"', page)
+          bad = [h for h in links if not re.match(r"[a-z][a-z0-9+.-]*:|/", h) and not (
+              h[1:] in ids if h.startswith("#") else os.path.exists(h.split("#")[0].split("?")[0]))]
+          print(f"landing page: {len(links)} links, {len(bad)} broken")
+          print("\n".join(bad[:20]))
+          sys.exit(1 if bad else 0)
+          PY
+
           # Assert additive: no file under an older run may change.
           modified_existing=$(git status --porcelain -- results \
             | { grep -v "results/$NEWTS/" || true; } | wc -l | tr -d ' ')
