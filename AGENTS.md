@@ -115,7 +115,7 @@ commits when practical so they can be reviewed independently.
 
 ### Maintaining the Framework
 
-- **CI workflows**: `.github/workflows/interop-report.yml` (daily test runs), `build-images.yml` (GHCR publishing)
+- **CI workflows**: `.github/workflows/interop-report.yml` (daily test runs), `build-images.yml` (GHCR publishing), `rebuild-stale-images.yml` (rebuilds images whose source moved)
 - **Reports**: `generate-report.sh` parses TAP output via `lib/tap-parser.sh`, publishes to gh-pages
 - **Version matching**: `run-interop-tests.sh` pairs clients with relays, classifies results relative to `current_target` in `implementations.json`
 

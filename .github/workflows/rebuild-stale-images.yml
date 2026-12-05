@@ -1,0 +1,69 @@
+# Rebuilds only the runner-owned images whose source moved: nightly, the ones
+# whose upstream ref has a commit with no image tag yet; on push to main, the
+# ones whose builds/<dir>/ changed. Pull requests run the check without building.
+name: Rebuild Stale Images
+
+on:
+  schedule:
+    - cron: '0 22 * * *'  # before the midnight interop run
+  push:
+    branches: [main]
+    paths:
+      - 'builds/**'
+  pull_request:
+    paths:
+      - 'stale-images.py'
+      - 'lib/test/test_stale_images.py'
+      - '.github/workflows/rebuild-stale-images.yml'
+      - '.github/workflows/build-images.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rebuild-stale-images-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      targets: ${{ steps.plan.outputs.targets }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Unit tests
+        run: python3 -m unittest lib/test/test_stale_images.py
+
+      - name: Find stale images
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = push ]; then
+            python3 stale-images.py --changed-since "$BEFORE" --output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
+          else
+            python3 stale-images.py --output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
+          fi
+
+  build:
+    needs: plan
+    if: github.event_name != 'pull_request' && needs.plan.outputs.targets != '[]'
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.targets) }}
+    uses: ./.github/workflows/build-images.yml
+    with:
+      implementation: ${{ matrix.implementation }}
+    secrets: inherit

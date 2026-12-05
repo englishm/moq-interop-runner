@@ -46,6 +46,8 @@ make test-external RELAY_URL=https://other-relay:4443
 
 The manual **Rebuild All Docker Images** GitHub Actions workflow republishes every runner-owned `ghcr.io/englishm/moq-interop-runner-*` image consumed by `implementations.json`. It excludes images published by upstream projects and local-only adapter images. Run `python3 validate-image-publications.py` to verify that the registry consumers and publication workflows remain aligned.
 
+The **Rebuild Stale Images** workflow rebuilds only the runner-owned images whose source moved. Each night before the interop run it rebuilds a target whose upstream ref points at a commit with no `<image>:<short sha>` tag on GHCR yet, so pushing upstream is enough to refresh an image. On a push to `main` it rebuilds the targets whose `builds/<dir>/` changed. `python3 stale-images.py` prints what it would rebuild.
+
 ### moq-relay-ietf
 
 The relay image runs the moq-relay-ietf binary with self-signed TLS certificates.
