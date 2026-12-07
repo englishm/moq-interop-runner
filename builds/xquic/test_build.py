@@ -71,7 +71,9 @@ elif "get-url" in args:
         self.assertEqual(result.returncode, 0, result.stderr)
         calls = self.calls()
         checkouts = [call[-1] for call in calls if "checkout" in call]
-        self.assertEqual(checkouts, ["dev/moqt-over-webtrans"])
+        pin = self.config["default_ref"]
+        self.assertRegex(pin, r"^[0-9a-f]{40}$")
+        self.assertEqual(checkouts, [pin])
         builds = [call for call in calls if call[0] == "docker"]
         self.assertEqual(len(builds), 2)
         self.assertEqual([call[3] for call in builds], ["client", "relay"])
@@ -83,8 +85,7 @@ elif "get-url" in args:
         self.assertEqual(builds[1][6:8], ["-t", "xquic-relay:latest"])
         for call in builds:
             self.assertEqual(call[-1], str(self.build / ".sources/xquic"))
-        self.assertEqual(self.provenance()["source"]["ref"],
-                         "dev/moqt-over-webtrans")
+        self.assertEqual(self.provenance()["source"]["ref"], pin)
         self.assertEqual(self.provenance()["images"], [
             {"target": "client", "image": "xquic-client:latest"},
             {"target": "relay", "image": "xquic-relay:latest"}])
