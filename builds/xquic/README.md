@@ -16,20 +16,18 @@ draft-14/18 images and build targets have been removed.
 ## Build
 
 ```bash
-# Defaults to alibaba/xquic dev/moqt-over-webtrans.
+# Build both roles from the tip of alibaba/xquic's main branch.
 ./builds/xquic/build.sh
 
 # Local development builds both role images.
 make xquic-build XQUIC_SOURCE=/absolute/path/to/xquic
 
-# A branch, tag or commit can be selected explicitly.
-./builds/xquic/build.sh --ref dev/moqt-over-webtrans --target client
-./builds/xquic/build.sh --ref dev/moqt-over-webtrans --target relay
+# Rebuild the client at the commit recorded by a previous build.
+./builds/xquic/build.sh --ref "$(jq -r '.source.commit' builds/xquic/.last-build.json)" --target client
 ```
 
-`config.json` owns the default source ref and image names. Both roles track
-`dev/moqt-over-webtrans`, where subsequent fixes are integrated. Use `--ref`
-to pin a commit for a reproducible run. The multi-stage
+`config.json` sets the default source ref to `main` for both roles. Pass
+`--ref` to select a branch, tag or commit. The multi-stage
 `Dockerfile.client` builds a pinned BoringSSL revision; `Dockerfile.relay`
 builds Tongsuo 8.4.0. Both build XQUIC with MoQT and WT enabled, then
 copy `moqt_interop` into Ubuntu 22.04 runtimes with separate client/relay
