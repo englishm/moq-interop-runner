@@ -16,20 +16,18 @@ draft-14/18 images and build targets have been removed.
 ## Build
 
 ```bash
-# Build both roles at the pinned commit from alibaba/xquic main.
+# Build both roles from the tip of alibaba/xquic's main branch.
 ./builds/xquic/build.sh
 
 # Local development builds both role images.
 make xquic-build XQUIC_SOURCE=/absolute/path/to/xquic
 
-# Build either role at the current tip of main.
-./builds/xquic/build.sh --ref main --target client
-./builds/xquic/build.sh --ref main --target relay
+# Rebuild the client at the commit recorded by a previous build.
+./builds/xquic/build.sh --ref "$(jq -r '.source.commit' builds/xquic/.last-build.json)" --target client
 ```
 
-`config.json` pins both roles to the same commit from `main`. Update
-`default_ref` to pick up later fixes, or pass `--ref` to build a specific
-branch, tag or commit. The multi-stage
+`config.json` sets the default source ref to `main` for both roles. Pass
+`--ref` to select a branch, tag or commit. The multi-stage
 `Dockerfile.client` builds a pinned BoringSSL revision; `Dockerfile.relay`
 builds Tongsuo 8.4.0. Both build XQUIC with MoQT and WT enabled, then
 copy `moqt_interop` into Ubuntu 22.04 runtimes with separate client/relay
