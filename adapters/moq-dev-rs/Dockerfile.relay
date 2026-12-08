@@ -14,6 +14,11 @@
 
 FROM docker.io/moqdev/moq-relay
 
+# Since 0.22 the upstream image is built FROM scratch, with no shell or coreutils.
+# The healthchecks below and in docker-compose.test.yml run `sh`, `grep`, and
+# `printf`, so add a static busybox and its applet links.
+COPY --from=docker.io/library/busybox:musl /bin/ /bin/
+
 # Map our /certs convention to moq-relay's expected env vars. moq-relay 0.15 renamed
 # server.* to listen.* and refuses to start while an old name is set ("these settings
 # were renamed and are no longer applied"). Since 0.22, MOQ_AUTH_PUBLIC takes path
