@@ -5,7 +5,7 @@
 | Identifier | `publish-namespace-multi-publisher-retention` |
 | Status | Candidate |
 | Profile | Namespace discovery |
-| Specification revision | 1 |
+| Specification revision | 2 |
 
 ## Purpose
 
@@ -41,6 +41,20 @@ from discovery. No tracks or objects are published.
 The test passes when both fan-out subscribers discover the namespace after the
 duplicate publisher has withdrawn, then both observe its final withdrawal when
 the remaining publisher leaves, without any session ending unexpectedly.
+
+## Permitted Variation
+
+A relay that cannot accept an additional publisher may reject or disconnect one
+of them (draft 18, Section 9.3). If the relay refuses or cancels either
+publisher's `PUBLISH_NAMESPACE` for the shared namespace, retention cannot be
+tested and the client reports a skip:
+
+```tap
+ok 1 - publish-namespace-multi-publisher-retention # SKIP relay keeps one publisher per namespace
+```
+
+If the relay keeps the first publisher, the shared namespace must stay
+advertised until that publisher withdraws it; otherwise the test fails.
 
 ## Timeout
 
