@@ -1,0 +1,935 @@
+rm -rf mlog/
+mkdir -p mlog/relay mlog/client
+Running interop tests...
+  Relay:  ghcr.io/eyevinn/mlmrel:latest
+  Client: ghcr.io/englishm/moq-interop-runner-xquic-client:latest
+  URL:    moqt://relay:4443
+time="2026-12-10T00:23:19Z" level=warning msg="The \"PORT\" variable is not set. Defaulting to a blank string."
+time="2026-12-10T00:23:19Z" level=warning msg="The \"PORT\" variable is not set. Defaulting to a blank string."
+time="2026-12-10T00:23:19Z" level=warning msg="The \"PORT\" variable is not set. Defaulting to a blank string."
+time="2026-12-10T00:23:19Z" level=warning msg="The \"HEX\" variable is not set. Defaulting to a blank string."
+time="2026-12-10T00:23:19Z" level=warning msg="The \"HEX\" variable is not set. Defaulting to a blank string."
+ Container main-test-client-1 Recreate 
+ Container main-test-client-1 Recreated 
+Attaching to relay-1, test-client-1
+ Container main-relay-1 Starting 
+ Container main-relay-1 Started 
+ Container main-relay-1 Waiting 
+relay-1  | Starting mlmrel on port 4443
+relay-1  |   Cert: /certs/cert.pem
+relay-1  |   Key:  /certs/priv.key
+relay-1  |   Mlog: /mlog
+relay-1  | WARNING: /mlog is not writable; qlog goes to stderr
+relay-1  | time=2026-12-10T00:23:19.600Z level=INFO msg="Starting MoQ server" addr=0.0.0.0:4443
+relay-1  | time=2026-12-10T00:23:19.601Z level=INFO msg="failed to sufficiently increase receive buffer size (was: 1024 kiB, wanted: 7168 kiB, got: 2048 kiB). See https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes for details."
+ Container main-relay-1 Healthy 
+ Container main-test-client-1 Starting 
+ Container main-test-client-1 Started 
+test-client-1  | TAP version 14
+test-client-1  | 1..40
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862205243.8533}}}
+relay-1        | time=2026-12-10T00:23:25.244Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.271162,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=client
+relay-1        | {"time":0.421314,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:25.244Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | [2026/12/10 00:23:25 246528] [error] |scid:5f4a46d0edaf794a|xqc_conn_close_with_error|conn:000062BF5AE6D1E0|err:0x0|l-0.0.0.0-39532-bec8b3a3bb022d35 p-172.18.0.2-4443-5020f87e|
+relay-1        | time=2026-12-10T00:23:25.248Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:23:25 337522] [report] |scid:5f4a46d0edaf794a|xqc_conn_destroy|000062BF5AE6D1E0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:2059|first_send_delay:0|conn_persist:96116|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-39532-bec8b3a3bb022d35 p-172.18.0.2-4443-5020f87e|hsk_recv:1385|close_recv:0|close_send:7217|last_recv:2921|last_send:91907|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,12,8,5,21,0,32,i0,4,52,61,80,3,2,0,4,27,36,8004,4,2,0,4,308,317,80064,2,2,0,4,37,4000,12,3,4,23,40000,13,7,4,23,40000,14,91,0-2,0-2,0-0,0-0,0-0,0-0,0-2874,0-3060,0-7,0-5,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:7|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | ok 1 - setup-only
+test-client-1  |   ---
+test-client-1  |   duration_ms: 226
+test-client-1  |   sessions:
+test-client-1  |     client:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862205468.1267}}}
+relay-1        | time=2026-12-10T00:23:25.468Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.097244,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.132236,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:25.468Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":0.538958,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish_namespace","request_id":0,"track_namespace":["moq-test","interop","810a9755210963f801466c42c834f590"]}}}
+relay-1        | time=2026-12-10T00:23:25.468Z level=INFO msg="registered announcement" namespace="[moq-test interop 810a9755210963f801466c42c834f590]"
+relay-1        | {"time":0.670282,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_ok"}}}
+test-client-1  | [2026/12/10 00:23:25 471065] [error] |scid:aeb395eac7fa8c87|xqc_conn_close_with_error|conn:000062BF5AE04DB0|err:0x0|l-0.0.0.0-55388-69324e8742a1d958 p-172.18.0.2-4443-407a7d89|
+relay-1        | time=2026-12-10T00:23:25.473Z level=INFO msg="announcement withdrawn" namespace="[moq-test interop 810a9755210963f801466c42c834f590]"
+relay-1        | time=2026-12-10T00:23:25.473Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:23:25 560054] [report] |scid:aeb395eac7fa8c87|xqc_conn_destroy|000062BF5AE04DB0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1606|first_send_delay:2406|conn_persist:93900|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-55388-69324e8742a1d958 p-172.18.0.2-4443-407a7d89|hsk_recv:1038|close_recv:0|close_send:7006|last_recv:2800|last_send:89688|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,14,11,8,77,0,36,i0,4,1400,1409,3,6,2,0,4,31,40,84,7,2,0,4,25,34,4,5,2,0,4,23,40000,11,7,4,23,40000,12,89,4,14,4,10,2,0-2,0-2,0-0,0-0,0-0,0-0,0-2989,0-4541,0-8,0-8,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:8|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | ok 2 - announce-only
+test-client-1  |   ---
+test-client-1  |   duration_ms: 224
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862205694.6282}}}
+relay-1        | time=2026-12-10T00:23:25.694Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.086979,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.128089,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:25.694Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":0.642931,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish_namespace","request_id":0,"track_namespace":["moq-test","interop","5608065def68c10814f6b97af4867bd3"]}}}
+relay-1        | time=2026-12-10T00:23:25.695Z level=INFO msg="registered announcement" namespace="[moq-test interop 5608065def68c10814f6b97af4867bd3]"
+relay-1        | {"time":0.731052,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_ok"}}}
+relay-1        | time=2026-12-10T00:23:25.697Z level=INFO msg="announcement withdrawn" namespace="[moq-test interop 5608065def68c10814f6b97af4867bd3]"
+test-client-1  | [2026/12/10 00:23:25 798675] [error] |scid:95ddf46dcd868534|xqc_conn_close_with_error|conn:000062BF5AE4EE90|err:0x0|l-0.0.0.0-53505-914dab05f3e7bf64 p-172.18.0.2-4443-0cd2ea72|
+relay-1        | time=2026-12-10T00:23:25.801Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:23:25 887595] [report] |scid:95ddf46dcd868534|xqc_conn_destroy|000062BF5AE4EE90|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1605|first_send_delay:2400|conn_persist:194886|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-53505-914dab05f3e7bf64 p-172.18.0.2-4443-0cd2ea72|hsk_recv:1009|close_recv:0|close_send:108085|last_recv:31543|last_send:108085|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,16,13,77,0,36,i0,4,1432,1441,3,13,31,0,4,22,31,8,11,31,0,4,22,31,8,12,31,0,4,16,4,15,31,4,16,4,16,31,4,23,40000,17,108,0-2,0-2,0-0,0-0,0-0,0-0,0-3101,0-7505,0-10,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | ok 3 - publish-namespace-done
+test-client-1  |   ---
+test-client-1  |   duration_ms: 327
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862206020.4014}}}
+relay-1        | time=2026-12-10T00:23:26.020Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.103954,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.203772,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:26.020Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":0.776639,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["nonexistent","namespace"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{GROUP_ORDER: 1}"]}}}
+relay-1        | time=2026-12-10T00:23:26.021Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[nonexistent namespace]" track=test-track held=0s
+relay-1        | {"time":0.870779,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":16,"retry_interval":0,"error_reason":"unknown namespace"}}}
+test-client-1  | [2026/12/10 00:23:26 023526] [error] |scid:5a97c18e98fd6cf0|xqc_conn_close_with_error|conn:000062BF5AE69320|err:0x0|l-0.0.0.0-40312-39bd555a7e31f105 p-172.18.0.2-4443-bd4a22f1|
+relay-1        | time=2026-12-10T00:23:26.025Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:23:26 112510] [report] |scid:5a97c18e98fd6cf0|xqc_conn_destroy|000062BF5AE69320|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1554|first_send_delay:2478|conn_persist:94006|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-40312-39bd555a7e31f105 p-172.18.0.2-4443-bd4a22f1|hsk_recv:971|close_recv:0|close_send:7119|last_recv:2882|last_send:89789|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,15,11,8,62,0,55,i0,4,23,32,4,6,2,0,4,43,52,80,7,2,0,4,1400,1409,3,5,2,0,4,13,80,13,2,4,23,40000,14,7,4,23,40000,15,89,0-2,0-2,0-0,0-0,0-0,0-0,0-3003,0-4553,0-9,0-8,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | ok 4 - subscribe-error
+test-client-1  |   ---
+test-client-1  |   duration_ms: 224
+test-client-1  |   sessions:
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862206245.1284}}}
+relay-1        | time=2026-12-10T00:23:26.245Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.118565,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.224011,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:26.245Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":0.744181,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["nonexistent","rendezvous"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 500}","{GROUP_ORDER: 1}"]}}}
+relay-1        | time=2026-12-10T00:23:26.747Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[nonexistent rendezvous]" track=test-track held=500ms
+relay-1        | {"time":502.014551,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":2,"retry_interval":0,"error_reason":"no publisher within 500ms"}}}
+test-client-1  | [2026/12/10 00:23:26 749716] [error] |scid:fd49201d6041b583|xqc_conn_close_with_error|conn:000062BF5AE43A80|err:0x0|l-0.0.0.0-38548-bc099ecb1b5c349d p-172.18.0.2-4443-650330f3|
+relay-1        | time=2026-12-10T00:23:26.751Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:23:26 838586] [report] |scid:fd49201d6041b583|xqc_conn_destroy|000062BF5AE43A80|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1550|first_send_delay:2457|conn_persist:595324|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-38548-bc099ecb1b5c349d p-172.18.0.2-4443-650330f3|hsk_recv:968|close_recv:0|close_send:508554|last_recv:504124|last_send:508554|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,16,14,11,66,0,63,i0,4,1432,1441,3,9,55,0,4,51,60,80,10,504,0,4,1421,1430,3,8,28,0,4,23,40000,13,508,4,15,4,11,82,4,13,80,12,504,0-2,0-2,0-0,0-0,0-0,0-0,0-3031,0-7465,0-9,0-11,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | ok 5 - rendezvous-timeout
+test-client-1  |   ---
+test-client-1  |   duration_ms: 726
+test-client-1  |   sessions:
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862206971.3025}}}
+relay-1        | time=2026-12-10T00:23:26.971Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.12881,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.159626,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:26.971Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862206973.498}}}
+relay-1        | time=2026-12-10T00:23:26.973Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.057315,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.160778,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:26.973Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":4.912933,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish_namespace","request_id":0,"track_namespace":["moq-test","interop","2d29f1828e0848611ac40211c5efb7cf"]}}}
+relay-1        | time=2026-12-10T00:23:26.976Z level=INFO msg="registered announcement" namespace="[moq-test interop 2d29f1828e0848611ac40211c5efb7cf]"
+relay-1        | {"time":5.015475,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_ok"}}}
+relay-1        | {"time":5.240539,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","2d29f1828e0848611ac40211c5efb7cf"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{GROUP_ORDER: 1}"]}}}
+relay-1        | {"time":7.574984,"name":"moqt:control_message_created","data":{"stream_id":1,"message":{"type":"subscribe","request_id":1,"track_namespace":["moq-test","interop","2d29f1828e0848611ac40211c5efb7cf"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"}}}}
+relay-1        | {"time":7.938442,"name":"moqt:control_message_parsed","data":{"stream_id":1,"message":{"type":"subscribe_ok","track_alias":0}}}
+relay-1        | time=2026-12-10T00:23:26.979Z level=INFO msg="subscribed upstream" namespace="[moq-test interop 2d29f1828e0848611ac40211c5efb7cf]" track=test-track
+relay-1        | {"time":5.825965,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"subscribe_ok","track_alias":0}}}
+relay-1        | time=2026-12-10T00:23:26.979Z level=INFO msg="forwarding subscription" namespace="[moq-test interop 2d29f1828e0848611ac40211c5efb7cf]" track=test-track backlogObjects=0
+test-client-1  | [2026/12/10 00:23:26 981519] [error] |scid:4a232d762d45d71e|xqc_conn_close_with_error|conn:000062BF5AE84420|err:0x0|l-0.0.0.0-36824-8dcfe6aa94da9877 p-172.18.0.2-4443-2c51ff76|
+test-client-1  | [2026/12/10 00:23:26 981533] [error] |scid:7526e6bf58f70e2a|xqc_conn_close_with_error|conn:000062BF5AE4A0C0|err:0x0|l-0.0.0.0-36824-204b045e0fa0512b p-172.18.0.2-4443-b111a838|
+relay-1        | time=2026-12-10T00:23:26.983Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:23:26.983Z level=INFO msg="announcement withdrawn" namespace="[moq-test interop 2d29f1828e0848611ac40211c5efb7cf]"
+relay-1        | time=2026-12-10T00:23:26.983Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:23:27 068479] [report] |scid:4a232d762d45d71e|xqc_conn_destroy|000062BF5AE84420|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1218|first_send_delay:6586|conn_persist:96514|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-36824-8dcfe6aa94da9877 p-172.18.0.2-4443-2c51ff76|hsk_recv:733|close_recv:0|close_send:11695|last_recv:7452|last_send:86157|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,14,11,8,90,0,37,i0,4,25,34,4,6,6,0,4,25,34,80,7,7,0,4,1400,1409,3,5,6,0,4,23,40000,13,11,4,23,40000,14,86,4,14,4,12,6,0-2,0-2,0-0,0-0,0-0,0-0,0-3002,0-4537,0-8,0-8,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:8|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:23:27 070690] [report] |scid:7526e6bf58f70e2a|xqc_conn_destroy|000062BF5AE4A0C0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1599|first_send_delay:6621|conn_persist:101251|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-36824-204b045e0fa0512b p-172.18.0.2-4443-b111a838|hsk_recv:1020|close_recv:0|close_send:14182|last_recv:9788|last_send:88599|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,16,14,11,82,0,103,i0,4,87,96,80,9,9,0,4,23,32,4,10,9,0,4,1421,1430,3,8,9,0,4,23,40000,17,88,4,18,80,15,9,4,23,40000,16,14,0-2,0-2,0-0,0-0,0-0,0-0,0-3053,0-6090,0-9,0-11,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:1|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:1|
+test-client-1  | ok 6 - announce-subscribe
+test-client-1  |   ---
+test-client-1  |   duration_ms: 231
+test-client-1  |   sessions:
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862207203.4517}}}
+relay-1        | time=2026-12-10T00:23:27.203Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.088521,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.117634,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:27.203Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":0.730832,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","e6361dd6d358a538ec15dcc8080d12e1"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{GROUP_ORDER: 1}"]}}}
+relay-1        | time=2026-12-10T00:23:27.204Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[moq-test interop e6361dd6d358a538ec15dcc8080d12e1]" track=test-track held=0s
+relay-1        | {"time":0.845301,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":16,"retry_interval":0,"error_reason":"unknown namespace"}}}
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862207706.793}}}
+relay-1        | time=2026-12-10T00:23:27.706Z level=INFO msg="starting MoQ session" perspective=server
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":0.100449,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.1218,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:27.706Z level=INFO msg="MoQ session established" version=moqt-22
+relay-1        | {"time":0.538167,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish_namespace","request_id":0,"track_namespace":["moq-test","interop","e6361dd6d358a538ec15dcc8080d12e1"]}}}
+relay-1        | time=2026-12-10T00:23:27.707Z level=INFO msg="registered announcement" namespace="[moq-test interop e6361dd6d358a538ec15dcc8080d12e1]"
+relay-1        | {"time":0.612237,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_ok"}}}
+test-client-1  | [2026/12/10 00:23:27 709702] [error] |scid:abb903328a7995b8|xqc_conn_close_with_error|conn:000062BF5AD9E6D0|err:0x0|l-0.0.0.0-46308-827028259e1d7396 p-172.18.0.2-4443-86fbdbb6|
+test-client-1  | [2026/12/10 00:23:27 709717] [error] |scid:29c0eb4ce74af8ae|xqc_conn_close_with_error|conn:000062BF5AE490B0|err:0x0|l-0.0.0.0-46308-6e92f9950a182d6c p-172.18.0.2-4443-1cbf8dbe|
+relay-1        | time=2026-12-10T00:23:27.711Z level=INFO msg="announcement withdrawn" namespace="[moq-test interop e6361dd6d358a538ec15dcc8080d12e1]"
+relay-1        | time=2026-12-10T00:23:27.711Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:23:27.711Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:23:27 798693] [report] |scid:29c0eb4ce74af8ae|xqc_conn_destroy|000062BF5AE490B0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1568|first_send_delay:2515|conn_persist:597175|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-46308-6e92f9950a182d6c p-172.18.0.2-4443-1cbf8dbe|hsk_recv:979|close_recv:0|close_send:510292|last_recv:84062|last_send:510292|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,17,14,11,90,0,55,i0,4,1421,1430,3,9,57,0,4,1432,1441,3,10,84,0,4,1400,1409,3,8,30,0,4,15,4,14,110,4,23,40000,15,510,4,15,4,13,83,0-2,0-2,0-0,0-0,0-0,0-0,0-3092,0-7461,0-9,0-11,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:1|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:23:27 798866] [report] |scid:abb903328a7995b8|xqc_conn_destroy|000062BF5AD9E6D0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1651|first_send_delay:2370|conn_persist:94052|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-46308-827028259e1d7396 p-172.18.0.2-4443-86fbdbb6|hsk_recv:1106|close_recv:0|close_send:7034|last_recv:2778|last_send:89647|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,14,11,8,77,0,36,i0,4,1400,1409,3,6,2,0,4,24,33,80,7,2,0,4,23,32,4,5,2,0,4,23,40000,11,7,4,23,40000,12,89,4,14,4,10,2,0-2,0-2,0-0,0-0,0-0,0-0,0-2989,0-4532,0-8,0-8,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:8|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | ok 7 - subscribe-before-announce
+test-client-1  |   ---
+test-client-1  |   duration_ms: 728
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862207931.5662}}}
+relay-1        | time=2026-12-10T00:23:27.931Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.110514,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.16206,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:27.931Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862207933.3472}}}
+relay-1        | time=2026-12-10T00:23:27.933Z level=INFO msg="starting MoQ session" perspective=server
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":0.07433,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.096042,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:27.933Z level=INFO msg="MoQ session established" version=moqt-22
+relay-1        | {"time":4.398702,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish_namespace","request_id":0,"track_namespace":["moq-test","data-subgroup-basic","ded562b2c31f5c20563f214eaa18d34e"]}}}
+relay-1        | time=2026-12-10T00:23:27.936Z level=INFO msg="registered announcement" namespace="[moq-test data-subgroup-basic ded562b2c31f5c20563f214eaa18d34e]"
+relay-1        | {"time":4.486772,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_ok"}}}
+relay-1        | {"time":5.125307,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","data-subgroup-basic","ded562b2c31f5c20563f214eaa18d34e","moq-test-00","0","0","0","2","4","5","64","32","2","1","1","0","-1","-1","0"],"track_name":{"length":5,"payload_length":5,"data":"747261636b"},"parameters":["{GROUP_ORDER: 1}"]}}}
+relay-1        | {"time":7.026362,"name":"moqt:control_message_created","data":{"stream_id":1,"message":{"type":"subscribe","request_id":1,"track_namespace":["moq-test","data-subgroup-basic","ded562b2c31f5c20563f214eaa18d34e","moq-test-00","0","0","0","2","4","5","64","32","2","1","1","0","-1","-1","0"],"track_name":{"length":5,"payload_length":5,"data":"747261636b"}}}}
+relay-1        | {"time":7.262532,"name":"moqt:control_message_parsed","data":{"stream_id":1,"message":{"type":"subscribe_ok","track_alias":0}}}
+relay-1        | time=2026-12-10T00:23:27.938Z level=INFO msg="subscribed upstream" namespace="[moq-test data-subgroup-basic ded562b2c31f5c20563f214eaa18d34e moq-test-00 0 0 0 2 4 5 64 32 2 1 1 0 -1 -1 0]" track=track
+relay-1        | {"time":5.555935,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"subscribe_ok","track_alias":0}}}
+relay-1        | time=2026-12-10T00:23:27.938Z level=INFO msg="forwarding subscription" namespace="[moq-test data-subgroup-basic ded562b2c31f5c20563f214eaa18d34e moq-test-00 0 0 0 2 4 5 64 32 2 1 1 0 -1 -1 0]" track=track backlogObjects=0
+relay-1        | {"time":9.769383,"name":"moqt:stream_type_set","data":{"owner":"remote","stream_id":6,"stream_type":"subgroup_header"}}
+relay-1        | {"time":9.817274,"name":"moqt:subgroup_object_parsed","data":{"stream_id":6,"group_id":0,"subgroup_id":0,"object_id":0,"extension_headers_length":0,"object_payload_length":64,"object_payload":{"length":64,"payload_length":64,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":8.073812,"name":"moqt:stream_type_set","data":{"owner":"local","stream_id":7,"stream_type":"subgroup_header"}}
+relay-1        | {"time":8.11293,"name":"moqt:subgroup_object_created","data":{"stream_id":7,"group_id":0,"subgroup_id":0,"object_id":0,"extension_headers_length":0,"object_payload_length":64,"object_payload":{"length":64,"payload_length":64,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":12.275042,"name":"moqt:subgroup_object_parsed","data":{"stream_id":6,"group_id":0,"subgroup_id":0,"object_id":1,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":10.541346,"name":"moqt:subgroup_object_created","data":{"stream_id":7,"group_id":0,"subgroup_id":0,"object_id":1,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":14.671009,"name":"moqt:subgroup_object_parsed","data":{"stream_id":6,"group_id":0,"subgroup_id":0,"object_id":2,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":12.918214,"name":"moqt:subgroup_object_created","data":{"stream_id":7,"group_id":0,"subgroup_id":0,"object_id":2,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":16.970454,"name":"moqt:subgroup_object_parsed","data":{"stream_id":6,"group_id":0,"subgroup_id":0,"object_id":3,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":15.21849,"name":"moqt:subgroup_object_created","data":{"stream_id":7,"group_id":0,"subgroup_id":0,"object_id":3,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":19.319962,"name":"moqt:subgroup_object_parsed","data":{"stream_id":6,"group_id":0,"subgroup_id":0,"object_id":4,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":17.566386,"name":"moqt:subgroup_object_created","data":{"stream_id":7,"group_id":0,"subgroup_id":0,"object_id":4,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":21.749759,"name":"moqt:stream_type_set","data":{"owner":"remote","stream_id":10,"stream_type":"subgroup_header"}}
+relay-1        | {"time":21.800134,"name":"moqt:subgroup_object_parsed","data":{"stream_id":10,"group_id":1,"subgroup_id":0,"object_id":0,"extension_headers_length":0,"object_payload_length":64,"object_payload":{"length":64,"payload_length":64,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":20.044454,"name":"moqt:stream_type_set","data":{"owner":"local","stream_id":11,"stream_type":"subgroup_header"}}
+relay-1        | {"time":20.057133,"name":"moqt:subgroup_object_created","data":{"stream_id":11,"group_id":1,"subgroup_id":0,"object_id":0,"extension_headers_length":0,"object_payload_length":64,"object_payload":{"length":64,"payload_length":64,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":24.113358,"name":"moqt:subgroup_object_parsed","data":{"stream_id":10,"group_id":1,"subgroup_id":0,"object_id":1,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":22.360032,"name":"moqt:subgroup_object_created","data":{"stream_id":11,"group_id":1,"subgroup_id":0,"object_id":1,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":26.398742,"name":"moqt:subgroup_object_parsed","data":{"stream_id":10,"group_id":1,"subgroup_id":0,"object_id":2,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":24.684944,"name":"moqt:subgroup_object_created","data":{"stream_id":11,"group_id":1,"subgroup_id":0,"object_id":2,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":28.784804,"name":"moqt:subgroup_object_parsed","data":{"stream_id":10,"group_id":1,"subgroup_id":0,"object_id":3,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":27.025029,"name":"moqt:subgroup_object_created","data":{"stream_id":11,"group_id":1,"subgroup_id":0,"object_id":3,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":31.140682,"name":"moqt:subgroup_object_parsed","data":{"stream_id":10,"group_id":1,"subgroup_id":0,"object_id":4,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":29.38978,"name":"moqt:subgroup_object_created","data":{"stream_id":11,"group_id":1,"subgroup_id":0,"object_id":4,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":33.554756,"name":"moqt:stream_type_set","data":{"owner":"remote","stream_id":14,"stream_type":"subgroup_header"}}
+relay-1        | {"time":33.580233,"name":"moqt:subgroup_object_parsed","data":{"stream_id":14,"group_id":2,"subgroup_id":0,"object_id":0,"extension_headers_length":0,"object_payload_length":64,"object_payload":{"length":64,"payload_length":64,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":31.833908,"name":"moqt:stream_type_set","data":{"owner":"local","stream_id":15,"stream_type":"subgroup_header"}}
+relay-1        | {"time":31.84208,"name":"moqt:subgroup_object_created","data":{"stream_id":15,"group_id":2,"subgroup_id":0,"object_id":0,"extension_headers_length":0,"object_payload_length":64,"object_payload":{"length":64,"payload_length":64,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":35.903012,"name":"moqt:subgroup_object_parsed","data":{"stream_id":14,"group_id":2,"subgroup_id":0,"object_id":1,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":34.141855,"name":"moqt:subgroup_object_created","data":{"stream_id":15,"group_id":2,"subgroup_id":0,"object_id":1,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":38.200524,"name":"moqt:subgroup_object_parsed","data":{"stream_id":14,"group_id":2,"subgroup_id":0,"object_id":2,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":36.456261,"name":"moqt:subgroup_object_created","data":{"stream_id":15,"group_id":2,"subgroup_id":0,"object_id":2,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":40.577072,"name":"moqt:subgroup_object_parsed","data":{"stream_id":14,"group_id":2,"subgroup_id":0,"object_id":3,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":38.837917,"name":"moqt:subgroup_object_created","data":{"stream_id":15,"group_id":2,"subgroup_id":0,"object_id":3,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":42.912429,"name":"moqt:subgroup_object_parsed","data":{"stream_id":14,"group_id":2,"subgroup_id":0,"object_id":4,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":41.161547,"name":"moqt:subgroup_object_created","data":{"stream_id":15,"group_id":2,"subgroup_id":0,"object_id":4,"extension_headers_length":0,"object_payload_length":32,"object_payload":{"length":32,"payload_length":32,"data":"7474747474747474747474747474747474747474"}}}
+relay-1        | {"time":45.212865,"name":"moqt:control_message_parsed","data":{"stream_id":1,"message":{"type":"publish_done","status_code":2,"stream_count":3}}}
+relay-1        | time=2026-12-10T00:23:27.976Z level=INFO msg="upstream subscription ended" namespace="[moq-test data-subgroup-basic ded562b2c31f5c20563f214eaa18d34e moq-test-00 0 0 0 2 4 5 64 32 2 1 1 0 -1 -1 0]" track=track code=TRACK_ENDED reason=""
+relay-1        | {"time":43.509403,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"publish_done","status_code":2,"stream_count":3}}}
+test-client-1  | [2026/12/10 00:23:37 943259] [error] |scid:6996f7bd2c539f7b|xqc_conn_close_with_error|conn:000062BF5AE4CB20|err:0x0|l-0.0.0.0-52093-c7907d444a59dd27 p-172.18.0.2-4443-56281a51|
+test-client-1  | [2026/12/10 00:23:37 943285] [error] |scid:3399fa4770eaa0a4|xqc_conn_close_with_error|conn:000062BF5AE911F0|err:0x0|l-0.0.0.0-52093-9f36146f09f9e229 p-172.18.0.2-4443-d4a907c4|
+relay-1        | time=2026-12-10T00:23:37.945Z level=INFO msg="announcement withdrawn" namespace="[moq-test data-subgroup-basic ded562b2c31f5c20563f214eaa18d34e]"
+relay-1        | time=2026-12-10T00:23:37.945Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:23:37.945Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:23:38 028124] [report] |scid:6996f7bd2c539f7b|xqc_conn_destroy|000062BF5AE4CB20|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1085|first_send_delay:6348|conn_persist:10096160|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-52093-c7907d444a59dd27 p-172.18.0.2-4443-56281a51|hsk_recv:660|close_recv:0|close_send:10013432|last_recv:98833|last_send:10013432|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,28,34,31,143,0,664,i0,4,21,30,400,31,98,0,4,22,31,8,29,71,0,4,22,31,8,30,71,0,4,23,40000,29,10013,4,17,4,27,98,4,17,4,28,125,0-2,0-2,0-0,0-0,0-0,0-0,0-3471,0-8683,0-10,0-31,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:3|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:23:38 028297] [report] |scid:3399fa4770eaa0a4|xqc_conn_destroy|000062BF5AE911F0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1639|first_send_delay:6196|conn_persist:10098676|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-52093-9f36146f09f9e229 p-172.18.0.2-4443-d4a907c4|hsk_recv:1034|close_recv:0|close_send:10015852|last_recv:74145|last_send:10015852|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,41,30,27,736,0,156,i0,4,23,32,8,24,47,0,4,23,32,8,26,74,0,4,23,32,8,27,74,0,4,16,4,37,74,4,23,40000,38,10015,4,15,4,36,74,0-2,0-2,0-0,0-0,0-0,0-0,0-4464,0-8075,0-32,0-27,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:32|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:3|cli_bidi_s:0|svr_bidi_s:1|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:1|
+test-client-1  | not ok 8 - data-subgroup-basic
+test-client-1  |   ---
+test-client-1  |   duration_ms: 10233
+test-client-1  |   sessions:
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862218165.037}}}
+relay-1        | time=2026-12-10T00:23:38.165Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.111275,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.178695,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:38.165Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862218166.9404}}}
+relay-1        | time=2026-12-10T00:23:38.166Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.052859,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.069563,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:38.167Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":2.733009,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe_namespace","request_id":0,"track_namespace_prefix":["moq-test","interop","a16e60f14236dcbf108ab6570755bb4d"]}}}
+relay-1        | {"time":2.784736,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_ok"}}}
+relay-1        | time=2026-12-10T00:23:38.169Z level=INFO msg="namespace subscription" prefix="[moq-test interop a16e60f14236dcbf108ab6570755bb4d]"
+relay-1        | {"time":7.022084,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish_namespace","request_id":0,"track_namespace":["moq-test","interop","a16e60f14236dcbf108ab6570755bb4d"]}}}
+relay-1        | time=2026-12-10T00:23:38.172Z level=INFO msg="registered announcement" namespace="[moq-test interop a16e60f14236dcbf108ab6570755bb4d]"
+relay-1        | {"time":7.087811,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_ok"}}}
+relay-1        | {"time":5.205072,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"namespace","track_namespace_suffix":[]}}}
+relay-1        | time=2026-12-10T00:23:38.174Z level=INFO msg="announcement withdrawn" namespace="[moq-test interop a16e60f14236dcbf108ab6570755bb4d]"
+relay-1        | {"time":7.641231,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"namespace_done","track_namespace_suffix":[]}}}
+test-client-1  | [2026/12/10 00:23:38 176850] [error] |scid:799eb9d75818eab6|xqc_conn_close_with_error|conn:000062BF5AE27FB0|err:0x0|l-0.0.0.0-45186-c6ec383d3e3a2e9f p-172.18.0.2-4443-7d95de82|
+test-client-1  | [2026/12/10 00:23:38 176862] [error] |scid:0791b660687a8eff|xqc_conn_close_with_error|conn:000062BF5AE7B440|err:0x0|l-0.0.0.0-45186-7a91205708f133d1 p-172.18.0.2-4443-e6120599|
+relay-1        | time=2026-12-10T00:23:38.179Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:23:38.179Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:23:38 263890] [report] |scid:799eb9d75818eab6|xqc_conn_destroy|000062BF5AE27FB0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1119|first_send_delay:3956|conn_persist:98337|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-45186-c6ec383d3e3a2e9f p-172.18.0.2-4443-7d95de82|hsk_recv:685|close_recv:0|close_send:13435|last_recv:9133|last_send:85876|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,16,15,12,77,0,44,i0,4,25,34,80,9,6,0,4,1432,1441,3,10,9,0,4,25,34,80,11,9,0,4,23,40000,14,85,4,14,4,12,9,4,23,40000,13,13,0-2,0-2,0-0,0-0,0-0,0-0,0-3048,0-7480,0-8,0-12,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:8|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:23:38 266088] [report] |scid:0791b660687a8eff|xqc_conn_destroy|000062BF5AE7B440|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1597|first_send_delay:8737|conn_persist:102913|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-45186-7a91205708f133d1 p-172.18.0.2-4443-e6120599|hsk_recv:1007|close_recv:0|close_send:15772|last_recv:11407|last_send:98612|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,13,10,77,0,36,i0,4,29,38,c,9,11,0,4,24,33,80,7,9,0,4,1421,1430,3,8,11,0,4,23,40000,16,15,4,23,40000,17,88,4,23,40000,18,98,0-2,0-2,0-0,0-0,0-0,0-0,0-3115,0-6002,0-10,0-10,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | ok 9 - subscribe-namespace-lifecycle
+test-client-1  |   ---
+test-client-1  |   duration_ms: 233
+test-client-1  |   sessions:
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862218398.873}}}
+relay-1        | time=2026-12-10T00:23:38.398Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.096243,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.125075,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:38.399Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":0.535944,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","b5e650d9d72061a82e872c6d1ee347ba"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":0.589153,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+test-client-1  | [2026/12/10 00:23:43 399977] [error] |scid:10b2e8a3d8c0ad12|xqc_conn_close_with_error|conn:000062BF5AE43A80|err:0x0|l-0.0.0.0-58929-52e030b66af17970 p-172.18.0.2-4443-36d843f9|
+relay-1        | time=2026-12-10T00:23:43.402Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:23:43 488915] [report] |scid:10b2e8a3d8c0ad12|xqc_conn_destroy|000062BF5AE43A80|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1687|first_send_delay:2407|conn_persist:5092058|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-58929-52e030b66af17970 p-172.18.0.2-4443-36d843f9|hsk_recv:1074|close_recv:0|close_send:5005249|last_recv:29423|last_send:5005249|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,15,12,89,0,62,i0,4,21,30,400,10,29,0,4,21,30,400,11,29,0,4,1421,1430,3,12,29,0,4,16,4,14,29,4,16,4,15,29,4,23,40000,16,5005,0-2,0-2,0-0,0-0,0-0,0-0,0-3114,0-6094,0-10,0-12,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 10 - publish-track-only
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5222
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862223621.6663}}}
+relay-1        | time=2026-12-10T00:23:43.621Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.106037,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.126167,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:43.621Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862223623.4583}}}
+relay-1        | time=2026-12-10T00:23:43.623Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.091325,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.174318,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:43.623Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":4.375275,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","a06ab975cf9dcea360f4cfff6c88264f"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":4.425329,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+test-client-1  | [2026/12/10 00:23:48 626882] [error] |scid:414537f17cf1fae7|xqc_conn_close_with_error|conn:000062BF5AE85FA0|err:0x0|l-0.0.0.0-59445-72327f41ac5b8591 p-172.18.0.2-4443-416e5e0b|
+test-client-1  | [2026/12/10 00:23:48 626907] [error] |scid:bd2da520bba300b4|xqc_conn_close_with_error|conn:000062BF5AE6C370|err:0x0|l-0.0.0.0-59445-ce26793c775069e9 p-172.18.0.2-4443-2f034690|
+relay-1        | time=2026-12-10T00:23:48.629Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:23:48.629Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:23:48 715845] [report] |scid:bd2da520bba300b4|xqc_conn_destroy|000062BF5AE6C370|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1657|first_send_delay:6219|conn_persist:5096157|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-59445-ce26793c775069e9 p-172.18.0.2-4443-2f034690|hsk_recv:1053|close_recv:0|close_send:5009332|last_recv:33864|last_send:5009332|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,16,13,89,0,62,i0,4,21,30,400,13,33,0,4,22,31,8,11,33,0,4,1421,1430,3,12,33,0,4,16,4,14,33,4,16,4,15,33,4,23,40000,19,5009,0-2,0-2,0-0,0-0,0-0,0-0,0-3115,0-6126,0-10,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:23:48 796523] [report] |scid:414537f17cf1fae7|xqc_conn_destroy|000062BF5AE85FA0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1156|first_send_delay:0|conn_persist:5174455|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-59445-72327f41ac5b8591 p-172.18.0.2-4443-416e5e0b|hsk_recv:710|close_recv:0|close_send:5007025|last_recv:79457|last_send:5007025|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,15,12,9,21,0,32,i0,4,23,32,4,6,27,0,4,1421,1430,3,7,52,0,4,1432,1441,3,8,79,0,4,15,4,10,79,4,15,4,11,106,4,23,40000,12,5007,0-2,0-2,0-0,0-0,0-0,0-3,0-2958,0-7374,0-7,0-9,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:7|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 11 - publish-track-subscribe
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5227
+test-client-1  |   sessions:
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862228848.7659}}}
+relay-1        | time=2026-12-10T00:23:48.848Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.088671,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.213596,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | time=2026-12-10T00:23:48.849Z level=INFO msg="MoQ session established" version=moqt-22
+relay-1        | {"time":0.610814,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","a02dcdf86370983b9d3b950d0cd38277","moq-test-00","0","0","0","2","5","5","64","32","2","1","1","1","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 5000}","{GROUP_ORDER: 1}"]}}}
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862229052.6587}}}
+relay-1        | time=2026-12-10T00:23:49.052Z level=INFO msg="starting MoQ session" perspective=server
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":0.097605,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.132206,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:49.052Z level=INFO msg="MoQ session established" version=moqt-22
+relay-1        | {"time":0.665385,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","a02dcdf86370983b9d3b950d0cd38277","moq-test-00","0","0","0","2","5","5","64","32","2","1","1","1","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":0.708229,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+relay-1        | time=2026-12-10T00:23:53.853Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[moq-test interop a02dcdf86370983b9d3b950d0cd38277 moq-test-00 0 0 0 2 5 5 64 32 2 1 1 1 -1 -1 0]" track=test-track held=5s
+relay-1        | {"time":5005.124671,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":2,"retry_interval":0,"error_reason":"no publisher within 5s"}}}
+test-client-1  | [2026/12/10 00:23:54 053306] [error] |scid:7fd94e3b76086cb6|xqc_conn_close_with_error|conn:000062BF5AE7B440|err:0x0|l-0.0.0.0-42755-82579e2d0bbfce14 p-172.18.0.2-4443-8f217020|
+test-client-1  | [2026/12/10 00:23:54 053330] [error] |scid:7bfdfaa5685c64d1|xqc_conn_close_with_error|conn:000062BF5AE5C6A0|err:0x0|l-0.0.0.0-42755-8374885a1bd8cc52 p-172.18.0.2-4443-c57e5279|
+relay-1        | time=2026-12-10T00:23:54.055Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:23:54.055Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:23:54 142258] [report] |scid:7fd94e3b76086cb6|xqc_conn_destroy|000062BF5AE7B440|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1610|first_send_delay:2472|conn_persist:5091579|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-42755-82579e2d0bbfce14 p-172.18.0.2-4443-8f217020|hsk_recv:1063|close_recv:0|close_send:5004764|last_recv:57157|last_send:5004764|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,19,15,12,135,0,62,i0,4,21,30,400,9,3,0,4,1421,1430,3,10,30,0,4,1432,1441,3,11,57,0,4,23,40000,15,5004,4,15,4,13,57,4,15,4,14,84,0-2,0-2,0-0,0-0,0-0,0-0,0-3189,0-7504,0-10,0-12,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:23:54 224995] [report] |scid:7bfdfaa5685c64d1|xqc_conn_destroy|000062BF5AE5C6A0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1684|first_send_delay:2378|conn_persist:5378223|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-42755-8374885a1bd8cc52 p-172.18.0.2-4443-c57e5279|hsk_recv:1080|close_recv:0|close_send:5208750|last_recv:5032978|last_send:5208750|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,15,12,139,0,60,i0,4,48,57,80,9,5007,0,4,24,33,4,10,5032,0,4,21,30,400,11,5032,0,4,15,4,16,5032,4,15,4,17,5059,4,23,40000,18,5208,0-2,0-2,0-0,0-0,0-0,0-3,0-3166,0-7491,0-9,0-12,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:1|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 12 - moq-test-subgroup-per-group-eog
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5426
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862234275.1892}}}
+relay-1        | time=2026-12-10T00:23:54.275Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.113958,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.14847,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:54.275Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":0.542864,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","f2270dbde5a9432a94f10b4cc848692c","moq-test-00","0","0","0","2","5","5","64","32","2","1","1","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 5000}","{GROUP_ORDER: 1}"]}}}
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862234479.8977}}}
+relay-1        | time=2026-12-10T00:23:54.479Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.119888,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":0.209611,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:54.480Z level=INFO msg="MoQ session established" version=moqt-22
+relay-1        | {"time":2.870172,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","f2270dbde5a9432a94f10b4cc848692c","moq-test-00","0","0","0","2","5","5","64","32","2","1","1","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":2.924313,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+relay-1        | time=2026-12-10T00:23:59.279Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[moq-test interop f2270dbde5a9432a94f10b4cc848692c moq-test-00 0 0 0 2 5 5 64 32 2 1 1 0 -1 -1 0]" track=test-track held=5s
+relay-1        | {"time":5004.130399,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":2,"retry_interval":0,"error_reason":"no publisher within 5s"}}}
+test-client-1  | [2026/12/10 00:23:59 483088] [error] |scid:50678d02d3e05650|xqc_conn_close_with_error|conn:000062BF5AE205B0|err:0x0|l-0.0.0.0-53523-690d53c301aebb68 p-172.18.0.2-4443-20ab4dce|
+test-client-1  | [2026/12/10 00:23:59 483111] [error] |scid:5a801d1526c31ec7|xqc_conn_close_with_error|conn:000062BF5ADC13F0|err:0x0|l-0.0.0.0-53523-44f5616b7ad1ac3b p-172.18.0.2-4443-70ced930|
+relay-1        | time=2026-12-10T00:23:59.485Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:23:59.485Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:23:59 572070] [report] |scid:5a801d1526c31ec7|xqc_conn_destroy|000062BF5ADC13F0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1659|first_send_delay:2418|conn_persist:5298882|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-53523-44f5616b7ad1ac3b p-172.18.0.2-4443-70ced930|hsk_recv:1058|close_recv:0|close_send:5212111|last_recv:5032049|last_send:5212111|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,16,13,139,0,60,i0,4,21,30,400,12,5032,0,4,48,57,80,10,5006,0,4,24,33,4,11,5031,0,4,15,4,13,5031,4,15,4,16,5058,4,23,40000,17,5212,0-2,0-2,0-0,0-0,0-0,0-0,0-3167,0-7527,0-9,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:1|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:23:59 580497] [report] |scid:50678d02d3e05650|xqc_conn_destroy|000062BF5AE205B0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:2531|first_send_delay:5608|conn_persist:5103489|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-53523-690d53c301aebb68 p-172.18.0.2-4443-20ab4dce|hsk_recv:1969|close_recv:0|close_send:5008216|last_recv:32679|last_send:5008216|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,16,13,135,0,62,i0,4,1421,1430,3,13,32,0,4,21,30,400,11,32,0,4,21,30,400,12,32,0,4,16,4,14,32,4,16,4,15,32,4,23,40000,16,5008,0-2,0-2,0-0,0-0,0-0,0-0,0-3160,0-6126,0-10,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 13 - moq-test-subgroup-per-group-no-eog
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5429
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862239705.2754}}}
+relay-1        | time=2026-12-10T00:23:59.705Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.105055,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.147538,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:59.705Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":0.588371,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","5f0d7b342614def30e83d66e161f42b8","moq-test-00","0","6","3","8","5","5","64","32","2","1","1","1","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 5000}","{GROUP_ORDER: 1}"]}}}
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862239908.4202}}}
+relay-1        | time=2026-12-10T00:23:59.908Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.112717,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.23008,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:23:59.908Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":0.740386,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","5f0d7b342614def30e83d66e161f42b8","moq-test-00","0","6","3","8","5","5","64","32","2","1","1","1","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":0.813284,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+relay-1        | time=2026-12-10T00:24:04.710Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[moq-test interop 5f0d7b342614def30e83d66e161f42b8 moq-test-00 0 6 3 8 5 5 64 32 2 1 1 1 -1 -1 0]" track=test-track held=5s
+relay-1        | {"time":5004.929473,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":2,"retry_interval":0,"error_reason":"no publisher within 5s"}}}
+test-client-1  | [2026/12/10 00:24:04 909367] [error] |scid:046681f0486383d0|xqc_conn_close_with_error|conn:000062BF5AE07650|err:0x0|l-0.0.0.0-49028-b79954ecf95df738 p-172.18.0.2-4443-c13bfcb5|
+test-client-1  | [2026/12/10 00:24:04 909393] [error] |scid:b53389fa04dc9c0a|xqc_conn_close_with_error|conn:000062BF5AE19160|err:0x0|l-0.0.0.0-49028-f883013095824428 p-172.18.0.2-4443-cca6caf5|
+relay-1        | time=2026-12-10T00:24:04.911Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:24:04.911Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:24:04 998391] [report] |scid:046681f0486383d0|xqc_conn_destroy|000062BF5AE07650|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1527|first_send_delay:2476|conn_persist:5091875|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-49028-b79954ecf95df738 p-172.18.0.2-4443-c13bfcb5|hsk_recv:1007|close_recv:0|close_send:5004991|last_recv:29526|last_send:5004991|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,16,13,135,0,62,i0,4,1421,1430,3,13,29,0,4,21,30,400,11,29,0,4,21,30,400,12,29,0,4,16,4,15,29,4,16,4,16,29,4,23,40000,17,5004,0-2,0-2,0-0,0-0,0-0,0-0,0-3160,0-6121,0-10,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:24:04 998547] [report] |scid:b53389fa04dc9c0a|xqc_conn_destroy|000062BF5AE19160|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1624|first_send_delay:2404|conn_persist:5295230|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-49028-f883013095824428 p-172.18.0.2-4443-cca6caf5|hsk_recv:1033|close_recv:0|close_send:5208268|last_recv:5034442|last_send:5208268|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,16,15,12,139,0,60,i0,4,23,32,4,9,5007,0,4,21,30,400,10,5007,0,4,1432,1441,3,11,5034,0,4,23,40000,18,5208,4,15,4,10,5034,4,15,4,15,5061,0-2,0-2,0-0,0-0,0-0,0-0,0-3109,0-7489,0-9,0-12,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:1|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 14 - moq-test-subgroup-per-group-nonzero-start
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5425
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862245131.3713}}}
+relay-1        | time=2026-12-10T00:24:05.131Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.104285,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.200367,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:05.131Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":0.667859,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","109d6dc631f8881a7f41127f7ceccebe","moq-test-00","1","0","0","1","3","4","64","32","2","1","1","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 5000}","{GROUP_ORDER: 1}"]}}}
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862245334.2124}}}
+relay-1        | time=2026-12-10T00:24:05.334Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.138295,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":0.266094,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:05.334Z level=INFO msg="MoQ session established" version=moqt-22
+relay-1        | {"time":0.74978,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","109d6dc631f8881a7f41127f7ceccebe","moq-test-00","1","0","0","1","3","4","64","32","2","1","1","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":0.79017,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+relay-1        | time=2026-12-10T00:24:10.136Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[moq-test interop 109d6dc631f8881a7f41127f7ceccebe moq-test-00 1 0 0 1 3 4 64 32 2 1 1 0 -1 -1 0]" track=test-track held=5s
+relay-1        | {"time":5005.41772,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":2,"retry_interval":0,"error_reason":"no publisher within 5s"}}}
+test-client-1  | [2026/12/10 00:24:10 335135] [error] |scid:444433fa8bcf526b|xqc_conn_close_with_error|conn:000062BF5AE5FA90|err:0x0|l-0.0.0.0-37290-52516385a1d7cf45 p-172.18.0.2-4443-60a38cc3|
+test-client-1  | [2026/12/10 00:24:10 335157] [error] |scid:abb87b4626504759|xqc_conn_close_with_error|conn:000062BF5AE041D0|err:0x0|l-0.0.0.0-37290-cddd0a90c6ff150b p-172.18.0.2-4443-d71f37f1|
+relay-1        | time=2026-12-10T00:24:10.337Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:24:10.337Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:24:10 424127] [report] |scid:444433fa8bcf526b|xqc_conn_destroy|000062BF5AE5FA90|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1570|first_send_delay:2422|conn_persist:5091759|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-37290-52516385a1d7cf45 p-172.18.0.2-4443-60a38cc3|hsk_recv:1060|close_recv:0|close_send:5004909|last_recv:29476|last_send:5004909|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,16,13,135,0,62,i0,4,1421,1430,3,13,29,0,4,21,30,400,11,29,0,4,21,30,400,12,29,0,4,16,4,12,29,4,16,4,13,29,4,23,40000,14,5004,0-2,0-2,0-0,0-0,0-0,0-0,0-3160,0-6119,0-10,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:24:10 424280] [report] |scid:abb87b4626504759|xqc_conn_destroy|000062BF5AE041D0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1593|first_send_delay:2489|conn_persist:5294865|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-37290-cddd0a90c6ff150b p-172.18.0.2-4443-d71f37f1|hsk_recv:1007|close_recv:0|close_send:5207930|last_recv:5034290|last_send:5207930|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,16,16,13,139,0,60,i0,4,1432,1441,3,13,5034,0,4,21,30,400,11,5034,0,4,21,30,400,12,5034,0,4,23,40000,20,5207,4,16,4,12,5034,4,16,4,13,5034,0-2,0-2,0-0,0-0,0-0,0-0,0-3111,0-7526,0-9,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:1|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 15 - moq-test-subgroup-per-object
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5425
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862250556.9053}}}
+relay-1        | time=2026-12-10T00:24:10.556Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.102512,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":0.116423,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:10.557Z level=INFO msg="MoQ session established" version=moqt-22
+relay-1        | {"time":0.570356,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","47955f496477f1f17440ae4edce90154","moq-test-00","1","4","2","4","8","5","64","32","2","1","3","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 5000}","{GROUP_ORDER: 1}"]}}}
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862250760.302}}}
+relay-1        | time=2026-12-10T00:24:10.760Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.084275,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.119627,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:10.760Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":2.647855,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","47955f496477f1f17440ae4edce90154","moq-test-00","1","4","2","4","8","5","64","32","2","1","3","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":2.702186,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+relay-1        | time=2026-12-10T00:24:15.561Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[moq-test interop 47955f496477f1f17440ae4edce90154 moq-test-00 1 4 2 4 8 5 64 32 2 1 3 0 -1 -1 0]" track=test-track held=5s
+relay-1        | {"time":5004.416344,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":2,"retry_interval":0,"error_reason":"no publisher within 5s"}}}
+test-client-1  | [2026/12/10 00:24:15 764737] [error] |scid:ab0bda66d05dc795|xqc_conn_close_with_error|conn:000062BF5AE0E6B0|err:0x0|l-0.0.0.0-33181-263202c9c04bdb25 p-172.18.0.2-4443-be023089|
+test-client-1  | [2026/12/10 00:24:15 764759] [error] |scid:0e2b94b49e70d5f3|xqc_conn_close_with_error|conn:000062BF5ADC3260|err:0x0|l-0.0.0.0-33181-f64ffb5ed3cd7933 p-172.18.0.2-4443-fe4f0745|
+relay-1        | time=2026-12-10T00:24:15.767Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:24:15.767Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:24:15 853731] [report] |scid:ab0bda66d05dc795|xqc_conn_destroy|000062BF5AE0E6B0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1525|first_send_delay:4317|conn_persist:5095264|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-33181-263202c9c04bdb25 p-172.18.0.2-4443-be023089|hsk_recv:1001|close_recv:0|close_send:5008404|last_recv:31374|last_send:5008404|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,16,13,135,0,62,i0,4,1421,1430,3,13,31,0,4,21,30,400,11,31,0,4,21,30,400,12,31,0,4,16,4,11,31,4,16,4,12,31,4,23,40000,13,5008,0-2,0-2,0-0,0-0,0-0,0-0,0-3160,0-6117,0-10,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:24:15 853872] [report] |scid:0e2b94b49e70d5f3|xqc_conn_destroy|000062BF5ADC3260|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1637|first_send_delay:2374|conn_persist:5298920|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-33181-f64ffb5ed3cd7933 p-172.18.0.2-4443-fe4f0745|hsk_recv:1023|close_recv:0|close_send:5211990|last_recv:5032003|last_send:5211990|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,15,12,139,0,60,i0,4,48,57,80,9,5006,0,4,25,34,4,10,5006,0,4,21,30,400,11,5032,0,4,15,4,15,5031,4,15,4,23,5058,4,23,40000,24,5211,0-2,0-2,0-0,0-0,0-0,0-0,0-3167,0-7491,0-9,0-12,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:1|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 16 - moq-test-subgroup-per-object-sparse-ids
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5429
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862255986.501}}}
+relay-1        | time=2026-12-10T00:24:15.986Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.082653,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.166657,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:15.986Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":0.684294,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","4ff805e7ba9bdad0b42bec6721f05b15","moq-test-00","2","0","0","2","6","6","64","32","2","1","1","1","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 5000}","{GROUP_ORDER: 1}"]}}}
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862256189.4583}}}
+relay-1        | time=2026-12-10T00:24:16.189Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.102612,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.173848,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:16.189Z level=INFO msg="MoQ session established" version=moqt-22
+relay-1        | {"time":0.838773,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","4ff805e7ba9bdad0b42bec6721f05b15","moq-test-00","2","0","0","2","6","6","64","32","2","1","1","1","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":0.879984,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+relay-1        | time=2026-12-10T00:24:20.991Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[moq-test interop 4ff805e7ba9bdad0b42bec6721f05b15 moq-test-00 2 0 0 2 6 6 64 32 2 1 1 1 -1 -1 0]" track=test-track held=5s
+relay-1        | {"time":5005.361195,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":2,"retry_interval":0,"error_reason":"no publisher within 5s"}}}
+test-client-1  | [2026/12/10 00:24:21 190254] [error] |scid:e266eb86ee2e3784|xqc_conn_close_with_error|conn:000062BF5AE6B700|err:0x0|l-0.0.0.0-55668-9fa18514cb898a6e p-172.18.0.2-4443-e40f3ddb|
+test-client-1  | [2026/12/10 00:24:21 190277] [error] |scid:3e588cf5317cfa4e|xqc_conn_close_with_error|conn:000062BF5ADD2040|err:0x0|l-0.0.0.0-55668-7da39ac1514c1fd6 p-172.18.0.2-4443-dafeebe7|
+relay-1        | time=2026-12-10T00:24:21.192Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:24:21.192Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:24:21 279219] [report] |scid:e266eb86ee2e3784|xqc_conn_destroy|000062BF5AE6B700|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1623|first_send_delay:2647|conn_persist:5091739|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-55668-9fa18514cb898a6e p-172.18.0.2-4443-e40f3ddb|hsk_recv:1102|close_recv:0|close_send:5004907|last_recv:3240|last_send:5004907|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,17,14,11,135,0,62,i0,4,1421,1430,3,9,3,0,4,21,30,400,10,3,0,4,27,36,c,8,3,0,4,14,4,17,3,4,23,40000,20,5004,4,14,4,16,3,0-2,0-2,0-0,0-0,0-0,0-0,0-3126,0-6059,0-10,0-11,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:24:21 279355] [report] |scid:3e588cf5317cfa4e|xqc_conn_destroy|000062BF5ADD2040|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1492|first_send_delay:2411|conn_persist:5294695|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-55668-7da39ac1514c1fd6 p-172.18.0.2-4443-dafeebe7|hsk_recv:917|close_recv:0|close_send:5207798|last_recv:5034119|last_send:5207798|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,16,16,13,139,0,60,i0,4,1432,1441,3,13,5034,0,4,21,30,400,11,5034,0,4,21,30,400,12,5034,0,4,23,40000,12,5207,4,16,4,10,5034,4,16,4,11,5034,0-2,0-2,0-0,0-0,0-0,0-0,0-3111,0-7526,0-9,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:1|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 17 - moq-test-two-subgroups-eog
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5425
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862261412.0034}}}
+relay-1        | time=2026-12-10T00:24:21.412Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.093098,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.197432,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:21.412Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":2.720719,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","03e204dc9d3318c41631d81bc24e7f18","moq-test-00","2","0","0","2","6","6","64","32","2","1","1","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 5000}","{GROUP_ORDER: 1}"]}}}
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862261616.8767}}}
+relay-1        | time=2026-12-10T00:24:21.616Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.107249,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":0.129622,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:21.617Z level=INFO msg="MoQ session established" version=moqt-22
+relay-1        | {"time":2.731094,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","03e204dc9d3318c41631d81bc24e7f18","moq-test-00","2","0","0","2","6","6","64","32","2","1","1","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":2.778184,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+relay-1        | time=2026-12-10T00:24:26.415Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[moq-test interop 03e204dc9d3318c41631d81bc24e7f18 moq-test-00 2 0 0 2 6 6 64 32 2 1 1 0 -1 -1 0]" track=test-track held=5s
+relay-1        | {"time":5003.477133,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":2,"retry_interval":0,"error_reason":"no publisher within 5s"}}}
+test-client-1  | [2026/12/10 00:24:26 620065] [error] |scid:ac31543680cda7f3|xqc_conn_close_with_error|conn:000062BF5ADBE650|err:0x0|l-0.0.0.0-48574-c0e668814fcebb71 p-172.18.0.2-4443-28b7da45|
+test-client-1  | [2026/12/10 00:24:26 620092] [error] |scid:e674055b03b59029|xqc_conn_close_with_error|conn:000062BF5AD9F640|err:0x0|l-0.0.0.0-48574-2a5405b31de464b5 p-172.18.0.2-4443-3d9c5535|
+relay-1        | time=2026-12-10T00:24:26.622Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:24:26.622Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:24:26 707004] [report] |scid:ac31543680cda7f3|xqc_conn_destroy|000062BF5ADBE650|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1470|first_send_delay:4378|conn_persist:5091922|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-48574-c0e668814fcebb71 p-172.18.0.2-4443-28b7da45|hsk_recv:922|close_recv:0|close_send:5007135|last_recv:31441|last_send:5007135|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,16,13,135,0,62,i0,4,1421,1430,3,13,31,0,4,21,30,400,11,31,0,4,21,30,400,12,31,0,4,16,4,14,31,4,16,4,15,31,4,23,40000,16,5007,0-2,0-2,0-0,0-0,0-0,0-0,0-3160,0-6126,0-10,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:24:26 709235] [report] |scid:e674055b03b59029|xqc_conn_destroy|000062BF5AD9F640|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1570|first_send_delay:4411|conn_persist:5299109|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-48574-2a5405b31de464b5 p-172.18.0.2-4443-3d9c5535|hsk_recv:963|close_recv:0|close_send:5212168|last_recv:5032250|last_send:5212168|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,16,16,13,139,0,60,i0,4,1432,1441,3,13,5032,0,4,21,30,400,11,5032,0,4,21,30,400,12,5032,0,4,23,40000,19,5212,4,16,4,15,5032,4,16,4,16,5032,0-2,0-2,0-0,0-0,0-0,0-0,0-3111,0-7526,0-9,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:1|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 18 - moq-test-two-subgroups-no-eog
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5429
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862266841.8953}}}
+relay-1        | time=2026-12-10T00:24:26.841Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.092687,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.115721,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:26.842Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":0.777451,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","b9859aed1a1c5812a1e2530a02e21166","moq-test-00","3","0","0","2","4","5","64","32","20","1","1","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 5000}","{GROUP_ORDER: 1}"]}}}
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862267045.5427}}}
+relay-1        | time=2026-12-10T00:24:27.045Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.095231,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.12158,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:27.045Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":0.698755,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","b9859aed1a1c5812a1e2530a02e21166","moq-test-00","3","0","0","2","4","5","64","32","20","1","1","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":0.747297,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+relay-1        | time=2026-12-10T00:24:31.846Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[moq-test interop b9859aed1a1c5812a1e2530a02e21166 moq-test-00 3 0 0 2 4 5 64 32 20 1 1 0 -1 -1 0]" track=test-track held=5s
+relay-1        | {"time":5005.144842,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":2,"retry_interval":0,"error_reason":"no publisher within 5s"}}}
+test-client-1  | [2026/12/10 00:24:32 046550] [error] |scid:142632ca1f0bcdd9|xqc_conn_close_with_error|conn:000062BF5AE92200|err:0x0|l-0.0.0.0-47718-5e7dff2a2f6bf252 p-172.18.0.2-4443-664e379e|
+test-client-1  | [2026/12/10 00:24:32 046573] [error] |scid:e17227e4cd0e90e4|xqc_conn_close_with_error|conn:000062BF5ADBC270|err:0x0|l-0.0.0.0-47718-9fbb8902a1033067 p-172.18.0.2-4443-ec5972e3|
+relay-1        | time=2026-12-10T00:24:32.048Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:24:32.048Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:24:32 133447] [report] |scid:142632ca1f0bcdd9|xqc_conn_destroy|000062BF5AE92200|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1497|first_send_delay:2367|conn_persist:5089731|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-47718-5e7dff2a2f6bf252 p-172.18.0.2-4443-664e379e|hsk_recv:932|close_recv:0|close_send:5004967|last_recv:29305|last_send:5004967|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,16,13,136,0,62,i0,4,1421,1430,3,13,29,0,4,21,30,400,11,29,0,4,21,30,400,12,29,0,4,16,4,18,29,4,16,4,19,29,4,23,40000,20,5004,0-2,0-2,0-0,0-0,0-0,0-0,0-3161,0-6126,0-10,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:24:32 133588] [report] |scid:e17227e4cd0e90e4|xqc_conn_destroy|000062BF5ADBC270|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1543|first_send_delay:2470|conn_persist:5293489|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-47718-9fbb8902a1033067 p-172.18.0.2-4443-ec5972e3|hsk_recv:935|close_recv:0|close_send:5208653|last_recv:5032869|last_send:5208653|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,19,15,12,140,0,60,i0,4,48,57,80,9,5007,0,4,24,33,4,10,5032,0,4,21,30,400,11,5032,0,4,23,40000,17,5208,4,15,4,15,5032,4,15,4,16,5059,0-2,0-2,0-0,0-0,0-0,0-0,0-3199,0-7494,0-9,0-12,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:1|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 19 - moq-test-datagram
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5426
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862272268.371}}}
+relay-1        | time=2026-12-10T00:24:32.268Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.10099,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.123353,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:32.268Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":2.687279,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","95d3bf1b7210e5aa839c1bc6f2e0c184","moq-test-00","3","6","3","8","5","5","64","32","20","1","1","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 5000}","{GROUP_ORDER: 1}"]}}}
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862272474.1023}}}
+relay-1        | time=2026-12-10T00:24:32.474Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.112567,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.12776,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:32.474Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":0.755349,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","95d3bf1b7210e5aa839c1bc6f2e0c184","moq-test-00","3","6","3","8","5","5","64","32","20","1","1","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":0.797461,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+relay-1        | time=2026-12-10T00:24:37.275Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[moq-test interop 95d3bf1b7210e5aa839c1bc6f2e0c184 moq-test-00 3 6 3 8 5 5 64 32 20 1 1 0 -1 -1 0]" track=test-track held=5s
+relay-1        | {"time":5007.453975,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":2,"retry_interval":0,"error_reason":"no publisher within 5s"}}}
+test-client-1  | [2026/12/10 00:24:37 475356] [error] |scid:2671dbcbf7c72d4c|xqc_conn_close_with_error|conn:000062BF5AE4D1E0|err:0x0|l-0.0.0.0-33053-fb78d56a8638a44f p-172.18.0.2-4443-4f6b2211|
+test-client-1  | [2026/12/10 00:24:37 475379] [error] |scid:88ee51e38ac071cf|xqc_conn_close_with_error|conn:000062BF5AE7C450|err:0x0|l-0.0.0.0-33053-d86f75d8b47ec187 p-172.18.0.2-4443-3aafb2b6|
+relay-1        | time=2026-12-10T00:24:37.477Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:24:37.477Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:24:37 562270] [report] |scid:2671dbcbf7c72d4c|xqc_conn_destroy|000062BF5AE4D1E0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1531|first_send_delay:2362|conn_persist:5089924|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-33053-fb78d56a8638a44f p-172.18.0.2-4443-4f6b2211|hsk_recv:1012|close_recv:0|close_send:5005145|last_recv:29455|last_send:5005145|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,17,14,136,0,62,i0,4,21,30,400,13,29,0,4,1421,1430,3,14,29,0,4,21,30,400,12,29,0,4,16,4,15,29,4,16,4,16,29,4,23,40000,17,5005,0-2,0-2,0-0,0-0,0-0,0-0,0-3161,0-6158,0-10,0-14,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:24:37 562415] [report] |scid:88ee51e38ac071cf|xqc_conn_destroy|000062BF5AE7C450|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1530|first_send_delay:4400|conn_persist:5295895|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-33053-d86f75d8b47ec187 p-172.18.0.2-4443-3aafb2b6|hsk_recv:950|close_recv:0|close_send:5211054|last_recv:5035229|last_send:5211054|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,16,13,140,0,60,i0,4,21,30,400,12,5035,0,4,48,57,80,10,5009,0,4,24,33,4,11,5035,0,4,15,4,17,5035,4,15,4,18,5062,4,23,40000,19,5211,0-2,0-2,0-0,0-0,0-0,0-0,0-3168,0-7525,0-9,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:1|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 20 - moq-test-datagram-nonzero-start
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5428
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862277697.2856}}}
+relay-1        | time=2026-12-10T00:24:37.697Z level=INFO msg="starting MoQ session" perspective=server
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":0.107379,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.216601,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:37.697Z level=INFO msg="MoQ session established" version=moqt-22
+relay-1        | {"time":0.608532,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","b02a3978961933c092b8e0ebffaf0564","moq-test-00","3","10","3","24","7","5","64","32","20","7","2","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 5000}","{GROUP_ORDER: 1}"]}}}
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862277900.9155}}}
+relay-1        | time=2026-12-10T00:24:37.900Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.105046,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.129783,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:37.901Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":2.730184,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","b02a3978961933c092b8e0ebffaf0564","moq-test-00","3","10","3","24","7","5","64","32","20","7","2","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":2.782621,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+relay-1        | time=2026-12-10T00:24:42.701Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[moq-test interop b02a3978961933c092b8e0ebffaf0564 moq-test-00 3 10 3 24 7 5 64 32 20 7 2 0 -1 -1 0]" track=test-track held=5s
+relay-1        | {"time":5004.452837,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":2,"retry_interval":0,"error_reason":"no publisher within 5s"}}}
+test-client-1  | [2026/12/10 00:24:42 905263] [error] |scid:7cefa1aa9b95ffea|xqc_conn_close_with_error|conn:000062BF5AE55C20|err:0x0|l-0.0.0.0-55798-c2e82c11ddee29e8 p-172.18.0.2-4443-41ccd81e|
+test-client-1  | [2026/12/10 00:24:42 905288] [error] |scid:5c9e5670c4302a48|xqc_conn_close_with_error|conn:000062BF5AE87460|err:0x0|l-0.0.0.0-55798-2d077c1d6f6cee4a p-172.18.0.2-4443-a129a1ad|
+relay-1        | time=2026-12-10T00:24:42.907Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:24:42.907Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:24:42 992202] [report] |scid:7cefa1aa9b95ffea|xqc_conn_destroy|000062BF5AE55C20|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1524|first_send_delay:4419|conn_persist:5093122|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-55798-c2e82c11ddee29e8 p-172.18.0.2-4443-41ccd81e|hsk_recv:973|close_recv:0|close_send:5008317|last_recv:31380|last_send:5008317|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,16,13,138,0,62,i0,4,1421,1430,3,13,31,0,4,21,30,400,11,31,0,4,21,30,400,12,31,0,4,16,4,16,31,4,16,4,17,31,4,23,40000,22,5008,0-2,0-2,0-0,0-0,0-0,0-0,0-3163,0-6124,0-10,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:24:42 992346] [report] |scid:5c9e5670c4302a48|xqc_conn_destroy|000062BF5AE87460|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1555|first_send_delay:2400|conn_persist:5296972|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-55798-2d077c1d6f6cee4a p-172.18.0.2-4443-a129a1ad|hsk_recv:971|close_recv:0|close_send:5212094|last_recv:5031905|last_send:5212094|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,16,13,142,0,60,i0,4,21,30,400,12,5031,0,4,48,57,80,10,5006,0,4,25,34,4,11,5006,0,4,15,4,15,5031,4,15,4,16,5058,4,23,40000,17,5212,0-2,0-2,0-0,0-0,0-0,0-0,0-3169,0-7526,0-9,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:1|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 21 - moq-test-datagram-sparse-ids
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5429
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862283126.9565}}}
+relay-1        | time=2026-12-10T00:24:43.127Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.096283,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.185836,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:43.127Z level=INFO msg="MoQ session established" version=moqt-22
+relay-1        | {"time":0.764843,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","a216dec18f5c9f4b394d0c84916d37fe","moq-test-00","3","0","0","2","5","5","64","32","20","1","1","1","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 5000}","{GROUP_ORDER: 1}"]}}}
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862283330.9407}}}
+relay-1        | time=2026-12-10T00:24:43.330Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.121711,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.121741,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:43.331Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":0.687328,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","a216dec18f5c9f4b394d0c84916d37fe","moq-test-00","3","0","0","2","5","5","64","32","20","1","1","1","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":0.736892,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+relay-1        | time=2026-12-10T00:24:48.130Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[moq-test interop a216dec18f5c9f4b394d0c84916d37fe moq-test-00 3 0 0 2 5 5 64 32 20 1 1 1 -1 -1 0]" track=test-track held=5s
+relay-1        | {"time":5003.737147,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":2,"retry_interval":0,"error_reason":"no publisher within 5s"}}}
+test-client-1  | [2026/12/10 00:24:48 332314] [error] |scid:2eb03bd9ef6014c4|xqc_conn_close_with_error|conn:000062BF5AE5FA90|err:0x0|l-0.0.0.0-54609-b0526b5bb2e32530 p-172.18.0.2-4443-e74a01ec|
+test-client-1  | [2026/12/10 00:24:48 332337] [error] |scid:74430c12cabb9e92|xqc_conn_close_with_error|conn:000062BF5AE911F0|err:0x0|l-0.0.0.0-54609-8dc2a27c33fdf179 p-172.18.0.2-4443-68997b16|
+relay-1        | time=2026-12-10T00:24:48.334Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:24:48.334Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:24:48 419304] [report] |scid:74430c12cabb9e92|xqc_conn_destroy|000062BF5AE911F0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1511|first_send_delay:2491|conn_persist:5294182|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-54609-8dc2a27c33fdf179 p-172.18.0.2-4443-68997b16|hsk_recv:892|close_recv:0|close_send:5209397|last_recv:5031557|last_send:5209397|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,16,13,140,0,60,i0,4,21,30,400,12,5031,0,4,48,57,80,10,5005,0,4,24,33,4,11,5031,0,4,15,4,16,5031,4,15,4,17,5058,4,23,40000,18,5209,0-2,0-2,0-0,0-0,0-0,0-0,0-3167,0-7525,0-9,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:1|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:24:48 421523] [report] |scid:2eb03bd9ef6014c4|xqc_conn_destroy|000062BF5AE5FA90|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1646|first_send_delay:2511|conn_persist:5092512|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-54609-b0526b5bb2e32530 p-172.18.0.2-4443-e74a01ec|hsk_recv:1094|close_recv:0|close_send:5005439|last_recv:30034|last_send:5005439|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,17,13,10,136,0,62,i0,4,21,30,400,9,30,0,4,29,38,c,7,2,0,4,1400,1409,3,8,30,0,4,14,4,18,30,4,23,40000,19,5005,4,15,4,17,29,0-2,0-2,0-0,0-0,0-0,0-0,0-3128,0-4633,0-10,0-10,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 22 - moq-test-datagram-eog
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5427
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862288554.105}}}
+relay-1        | time=2026-12-10T00:24:48.554Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.118145,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.21546,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:48.554Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":0.713978,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","e871deab68532bc71ec6078dc7f283a6","moq-test-00","0","0","0","2","5","5","64","32","2","1","1","1","1","2","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 5000}","{GROUP_ORDER: 1}"]}}}
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862288757.0964}}}
+relay-1        | time=2026-12-10T00:24:48.757Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.092967,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.148039,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:48.757Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":0.689401,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","e871deab68532bc71ec6078dc7f283a6","moq-test-00","0","0","0","2","5","5","64","32","2","1","1","1","1","2","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":0.7295,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+relay-1        | time=2026-12-10T00:24:53.555Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[moq-test interop e871deab68532bc71ec6078dc7f283a6 moq-test-00 0 0 0 2 5 5 64 32 2 1 1 1 1 2 0]" track=test-track held=5s
+relay-1        | {"time":5001.951736,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":2,"retry_interval":0,"error_reason":"no publisher within 5s"}}}
+test-client-1  | [2026/12/10 00:24:53 758611] [error] |scid:40dbd008f124fc7a|xqc_conn_close_with_error|conn:000062BF5ADC0E80|err:0x0|l-0.0.0.0-44861-633c695fe07d3596 p-172.18.0.2-4443-c1877e0c|
+test-client-1  | [2026/12/10 00:24:53 758634] [error] |scid:543f66ee25bdb8b6|xqc_conn_close_with_error|conn:000062BF5AE062C0|err:0x0|l-0.0.0.0-44861-0c7ad791905ffe6a p-172.18.0.2-4443-c4b5a3f4|
+relay-1        | time=2026-12-10T00:24:53.760Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:24:53.760Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:24:53 845533] [report] |scid:543f66ee25bdb8b6|xqc_conn_destroy|000062BF5AE062C0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1523|first_send_delay:2421|conn_persist:5293250|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-44861-0c7ad791905ffe6a p-172.18.0.2-4443-c4b5a3f4|hsk_recv:929|close_recv:0|close_send:5208535|last_recv:5030710|last_send:5208535|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,16,17,14,137,0,60,i0,4,21,30,400,13,5030,0,4,1432,1441,3,14,5030,0,4,21,30,400,12,5030,0,4,23,40000,12,5208,4,16,4,10,5030,4,16,4,11,5030,0-2,0-2,0-0,0-0,0-0,0-0,0-3109,0-7556,0-9,0-14,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:1|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:24:53 847755] [report] |scid:40dbd008f124fc7a|xqc_conn_destroy|000062BF5ADC0E80|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1526|first_send_delay:2375|conn_persist:5092495|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-44861-633c695fe07d3596 p-172.18.0.2-4443-c1877e0c|hsk_recv:996|close_recv:0|close_send:5005486|last_recv:29322|last_send:5005486|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,16,13,133,0,62,i0,4,1421,1430,3,13,29,0,4,21,30,400,11,29,0,4,21,30,400,12,29,0,4,16,4,14,29,4,16,4,15,29,4,23,40000,16,5005,0-2,0-2,0-0,0-0,0-0,0-0,0-3158,0-6119,0-10,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 23 - moq-test-extensions
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5426
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862293980.6147}}}
+relay-1        | time=2026-12-10T00:24:53.980Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.085527,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.132937,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:53.980Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":0.618246,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","7ccfc68fe983794caa037bc74d2d7096","moq-test-00","0","0","0","2","5","5","64","32","2","1","1","1","1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 5000}","{GROUP_ORDER: 1}"]}}}
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862294184.291}}}
+relay-1        | time=2026-12-10T00:24:54.184Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.105947,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.119317,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:54.184Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":2.738456,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","7ccfc68fe983794caa037bc74d2d7096","moq-test-00","0","0","0","2","5","5","64","32","2","1","1","1","1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":2.787328,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+relay-1        | time=2026-12-10T00:24:58.981Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[moq-test interop 7ccfc68fe983794caa037bc74d2d7096 moq-test-00 0 0 0 2 5 5 64 32 2 1 1 1 1 -1 0]" track=test-track held=5s
+relay-1        | {"time":5001.167689,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":2,"retry_interval":0,"error_reason":"no publisher within 5s"}}}
+test-client-1  | [2026/12/10 00:24:59 188484] [error] |scid:4e98409a992a5f2d|xqc_conn_close_with_error|conn:000062BF5AE6DC40|err:0x0|l-0.0.0.0-35250-557c9be41ea0cfdf p-172.18.0.2-4443-a12f2b5b|
+test-client-1  | [2026/12/10 00:24:59 188510] [error] |scid:8f730ab941ab7794|xqc_conn_close_with_error|conn:000062BF5AD9F6E0|err:0x0|l-0.0.0.0-35250-70f8eaea5f8ccd8f p-172.18.0.2-4443-4fe57944|
+relay-1        | time=2026-12-10T00:24:59.190Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:24:59.190Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:24:59 277454] [report] |scid:8f730ab941ab7794|xqc_conn_destroy|000062BF5AD9F6E0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1689|first_send_delay:2501|conn_persist:5298828|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-35250-70f8eaea5f8ccd8f p-172.18.0.2-4443-4fe57944|hsk_recv:1069|close_recv:0|close_send:5212077|last_recv:5030101|last_send:5212077|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,16,16,13,138,0,60,i0,4,1432,1441,3,13,5030,0,4,21,30,400,11,5029,0,4,21,30,400,12,5030,0,4,23,40000,17,5212,4,16,4,15,5030,4,16,4,16,5030,0-2,0-2,0-0,0-0,0-0,0-0,0-3110,0-7524,0-9,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:1|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:24:59 281750] [report] |scid:4e98409a992a5f2d|xqc_conn_destroy|000062BF5AE6DC40|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:2199|first_send_delay:5109|conn_persist:5099990|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-35250-557c9be41ea0cfdf p-172.18.0.2-4443-a12f2b5b|hsk_recv:1587|close_recv:0|close_send:5008862|last_recv:58444|last_send:5008862|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,19,19,16,134,0,62,i0,4,1432,1441,3,17,58,0,4,21,30,400,15,58,0,4,21,30,400,16,58,0,4,23,40000,19,5008,4,18,4,17,58,4,18,4,18,58,0-2,0-2,0-0,0-0,0-0,0-0,0-3197,0-7627,0-10,0-16,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 24 - moq-test-extensions-integer-only
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5429
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862299410.36}}}
+relay-1        | time=2026-12-10T00:24:59.410Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.116222,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.212405,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:59.410Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":0.667519,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","665f6951f942ae08a7169e0fa2d64d50","moq-test-00","0","0","0","2","5","5","64","32","2","1","1","1","-1","2","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 5000}","{GROUP_ORDER: 1}"]}}}
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862299613.8835}}}
+relay-1        | time=2026-12-10T00:24:59.613Z level=INFO msg="starting MoQ session" perspective=server
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":0.105927,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.207909,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:24:59.614Z level=INFO msg="MoQ session established" version=moqt-22
+relay-1        | {"time":0.65393,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","665f6951f942ae08a7169e0fa2d64d50","moq-test-00","0","0","0","2","5","5","64","32","2","1","1","1","-1","2","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":0.703904,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+relay-1        | time=2026-12-10T00:25:04.411Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[moq-test interop 665f6951f942ae08a7169e0fa2d64d50 moq-test-00 0 0 0 2 5 5 64 32 2 1 1 1 -1 2 0]" track=test-track held=5s
+relay-1        | {"time":5001.361746,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":2,"retry_interval":0,"error_reason":"no publisher within 5s"}}}
+test-client-1  | [2026/12/10 00:25:04 616336] [error] |scid:0fc8656f74ba09c6|xqc_conn_close_with_error|conn:000062BF5ADFE320|err:0x0|l-0.0.0.0-56655-33e8ecab9484a532 p-172.18.0.2-4443-bbb95f0f|
+test-client-1  | [2026/12/10 00:25:04 616364] [error] |scid:76071f8db28af816|xqc_conn_close_with_error|conn:000062BF5AE416A0|err:0x0|l-0.0.0.0-56655-474d0da3f60ca61d p-172.18.0.2-4443-1b2a0483|
+relay-1        | time=2026-12-10T00:25:04.618Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:25:04.618Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:25:04 703269] [report] |scid:0fc8656f74ba09c6|xqc_conn_destroy|000062BF5ADFE320|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1548|first_send_delay:2390|conn_persist:5091273|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-56655-33e8ecab9484a532 p-172.18.0.2-4443-bbb95f0f|hsk_recv:992|close_recv:0|close_send:5006483|last_recv:29339|last_send:5006483|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,17,16,13,134,0,62,i0,4,1421,1430,3,13,29,0,4,21,30,400,11,29,0,4,21,30,400,12,29,0,4,16,4,15,29,4,23,40000,19,5006,4,16,4,14,29,0-2,0-2,0-0,0-0,0-0,0-0,0-3131,0-6113,0-9,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:25:04 705545] [report] |scid:76071f8db28af816|xqc_conn_destroy|000062BF5AE416A0|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1572|first_send_delay:2465|conn_persist:5297096|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-56655-474d0da3f60ca61d p-172.18.0.2-4443-1b2a0483|hsk_recv:985|close_recv:0|close_send:5210105|last_recv:5030209|last_send:5210105|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,16,16,13,138,0,60,i0,4,1432,1441,3,13,5030,0,4,21,30,400,11,5030,0,4,21,30,400,12,5030,0,4,23,40000,18,5210,4,16,4,13,5030,4,16,4,15,5030,0-2,0-2,0-0,0-0,0-0,0-0,0-3110,0-7526,0-9,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:1|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 25 - moq-test-extensions-variable-only
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5427
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862304838.2124}}}
+relay-1        | time=2026-12-10T00:25:04.838Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.103173,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.122121,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:25:04.838Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":0.732755,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","75c044055112d5469bd7b39992021869","moq-test-00","4","0","0","0","0","5","96","96","2","1","1","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 5000}","{GROUP_ORDER: 1}"]}}}
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862305041.1594}}}
+relay-1        | time=2026-12-10T00:25:05.041Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.107749,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.196821,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:25:05.041Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":2.752526,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","75c044055112d5469bd7b39992021869","moq-test-00","4","0","0","0","0","5","96","96","2","1","1","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":2.795069,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+relay-1        | time=2026-12-10T00:25:09.843Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[moq-test interop 75c044055112d5469bd7b39992021869 moq-test-00 4 0 0 0 0 5 96 96 2 1 1 0 -1 -1 0]" track=test-track held=5s
+relay-1        | {"time":5005.633168,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":2,"retry_interval":0,"error_reason":"no publisher within 5s"}}}
+test-client-1  | [2026/12/10 00:25:10 044187] [error] |scid:add9a7f42fb3db86|xqc_conn_close_with_error|conn:000062BF5AE02950|err:0x0|l-0.0.0.0-37360-a26a6666ee49d736 p-172.18.0.2-4443-f357934e|
+test-client-1  | [2026/12/10 00:25:10 044210] [error] |scid:e37894dfe9530167|xqc_conn_close_with_error|conn:000062BF5AE19100|err:0x0|l-0.0.0.0-37360-4189fac7c5dd0f14 p-172.18.0.2-4443-db40e3be|
+relay-1        | time=2026-12-10T00:25:10.046Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:25:10.046Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:25:10 133117] [report] |scid:add9a7f42fb3db86|xqc_conn_destroy|000062BF5AE02950|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1508|first_send_delay:4384|conn_persist:5093764|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-37360-a26a6666ee49d736 p-172.18.0.2-4443-f357934e|hsk_recv:994|close_recv:0|close_send:5006970|last_recv:31401|last_send:5006970|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,17,16,13,135,0,62,i0,4,1421,1430,3,13,31,0,4,21,30,400,11,31,0,4,21,30,400,12,31,0,4,16,4,16,31,4,23,40000,17,5006,4,16,4,15,31,0-2,0-2,0-0,0-0,0-0,0-0,0-3132,0-6113,0-9,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:25:10 133278] [report] |scid:e37894dfe9530167|xqc_conn_destroy|000062BF5AE19100|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1581|first_send_delay:2504|conn_persist:5296956|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-37360-4189fac7c5dd0f14 p-172.18.0.2-4443-db40e3be|hsk_recv:997|close_recv:0|close_send:5210072|last_recv:5034371|last_send:5210072|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,16,16,13,139,0,60,i0,4,1432,1441,3,13,5034,0,4,21,30,400,11,5034,0,4,21,30,400,12,5034,0,4,23,40000,20,5210,4,16,4,11,5034,4,16,4,18,5034,0-2,0-2,0-0,0-0,0-0,0-0,0-3111,0-7526,0-9,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:1|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 26 - moq-test-object-fragmentation
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5427
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862310265.9202}}}
+relay-1        | time=2026-12-10T00:25:10.265Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.150102,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | {"time":0.124164,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | time=2026-12-10T00:25:10.266Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":0.812733,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","959bace8b26b1356fc09f6c5c6fe5326","moq-test-00","0","1099511627776","1099511627781","1099511627777","1099511627785","5","64","32","2","1","2","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 5000}","{GROUP_ORDER: 1}"]}}}
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862310468.949}}}
+relay-1        | time=2026-12-10T00:25:10.469Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.114049,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.208999,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:25:10.469Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":2.686919,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","959bace8b26b1356fc09f6c5c6fe5326","moq-test-00","0","1099511627776","1099511627781","1099511627777","1099511627785","5","64","32","2","1","2","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":2.735251,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+relay-1        | time=2026-12-10T00:25:15.270Z level=INFO msg="rejecting subscription to unknown namespace" namespace="[moq-test interop 959bace8b26b1356fc09f6c5c6fe5326 moq-test-00 0 1099511627776 1099511627781 1099511627777 1099511627785 5 64 32 2 1 2 0 -1 -1 0]" track=test-track held=5s
+relay-1        | {"time":5004.266647,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":2,"retry_interval":0,"error_reason":"no publisher within 5s"}}}
+test-client-1  | [2026/12/10 00:25:15 472862] [error] |scid:1deab5bdd9de6fda|xqc_conn_close_with_error|conn:000062BF5AE87F70|err:0x0|l-0.0.0.0-36199-adeeee77076f6a00 p-172.18.0.2-4443-ed38917b|
+test-client-1  | [2026/12/10 00:25:15 472891] [error] |scid:602a2c935221936b|xqc_conn_close_with_error|conn:000062BF5ADFF530|err:0x0|l-0.0.0.0-36199-822201568d0cdb7a p-172.18.0.2-4443-4efecf54|
+relay-1        | time=2026-12-10T00:25:15.475Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+relay-1        | time=2026-12-10T00:25:15.475Z level=INFO msg="MoQ session ended" reason="connection closed: Application error 0x0 (remote): local error"
+test-client-1  | [2026/12/10 00:25:15 561796] [report] |scid:1deab5bdd9de6fda|xqc_conn_destroy|000062BF5AE87F70|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1526|first_send_delay:4269|conn_persist:5094612|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-36199-adeeee77076f6a00 p-172.18.0.2-4443-ed38917b|hsk_recv:1005|close_recv:0|close_send:5007823|last_recv:31369|last_send:5007823|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,18,16,13,183,0,62,i0,4,1421,1430,3,13,31,0,4,21,30,400,11,31,0,4,21,30,400,12,31,0,4,16,4,14,31,4,16,4,15,31,4,23,40000,16,5007,0-2,0-2,0-0,0-0,0-0,0-0,0-3208,0-6119,0-10,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:10|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:0|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | [2026/12/10 00:25:15 561949] [report] |scid:602a2c935221936b|xqc_conn_destroy|000062BF5ADFF530|has_0rtt:0|0rtt_accept:0|token_ok:-1|handshake_time:1586|first_send_delay:2497|conn_persist:5297955|keyupdate_cnt:0|err:0x0|close_msg:local error|l-0.0.0.0-36199-822201568d0cdb7a p-172.18.0.2-4443-4efecf54|hsk_recv:989|close_recv:0|close_send:5211096|last_recv:5033122|last_send:5211096|mp_enable:0|create:1|validated:1|active:1|path_info:0/0/0/a/0,1,1,1,0,0,0,0,0,0,0,16,16,13,187,0,60,i0,4,1432,1441,3,13,5033,0,4,21,30,400,11,5033,0,4,21,30,400,12,5033,0,4,23,40000,14,5211,4,16,4,12,5033,4,16,4,13,5033,0-2,0-2,0-0,0-0,0-0,0-0,0-3159,0-7524,0-9,0-13,0-0,0-0,0-0,0-0,0-0,0-0,0-0,0-0|alpn:moqt-22|rebind_count:0|rebind_valid:0|rtx_pkt:0|tlp_pkt:0|snd_pkt:9|spurious_loss:0|detected_loss:0|max_pto:0|finished_streams:1|cli_bidi_s:0|svr_bidi_s:0|fec_exist:0|fec_ensch:NO_FEC|fec_desch:NO_FEC|fec_neg_fail:0|fec_mp_mode:NO_FEC|send_fec_pkts:0|recovered_fec_num:0|max_po_size:1200|max_probing_size:1420|ppo_size:1420|ext_conn_info:{"common": "0,0,0,0,0",}|max_acked_po_size:1200|enable_pmtud:0|avg_closed_time:0|passive_bidi_s_max:0|
+test-client-1  | not ok 27 - moq-test-object-large-id
+test-client-1  |   ---
+test-client-1  |   duration_ms: 5428
+test-client-1  |   sessions:
+test-client-1  |     publisher:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |     subscriber:
+test-client-1  |       transport: quic
+test-client-1  |       moqt_version: moqt-22
+test-client-1  |   ...
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862315694.761}}}
+relay-1        | time=2026-12-10T00:25:15.694Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.09463,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.186827,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:25:15.694Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=subscriber
+relay-1        | {"time":0.757041,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"subscribe","request_id":0,"track_namespace":["moq-test","interop","a059b162a9edb5996f8af808a7aaa869","moq-test-00","0","10","3","24","7","3","40","24","2","7","2","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"parameters":["{RENDEZVOUS_TIMEOUT: 5000}","{GROUP_ORDER: 1}"]}}}
+relay-1        | {"file_schema":"urn:ietf:params:qlog:file:sequential","serialization_format":"application/qlog+json-seq","title":"MoQ QLOG","description":"MoQ QLOG","event_schemas":["urn:ietf:params:qlog:events:moqt-00"],"trace":{"vantage_point":{"type":"server"},"common_fields":{"time_format":"relative","reference_time":1796862315898.714}}}
+relay-1        | time=2026-12-10T00:25:15.898Z level=INFO msg="starting MoQ session" perspective=server
+relay-1        | {"time":0.115601,"name":"moqt:control_message_created","data":{"stream_id":3,"message":{"type":"setup","options":["{key: 7, value: '[69 121 101 118 105 110 110 47 109 111 113 108 105 118 101 109 111 99 107 47 109 108 109 114 101 108]'}"]}}}
+relay-1        | {"time":0.120899,"name":"moqt:control_message_parsed","data":{"stream_id":2,"message":{"type":"setup","options":["{key: 1, value: '[47]'}","{key: 5, value: '[114 101 108 97 121 58 52 52 52 51]'}","{key: 8, value: 16}"]}}}
+relay-1        | time=2026-12-10T00:25:15.898Z level=INFO msg="MoQ session established" version=moqt-22
+test-client-1  | SETUP ready alpn=moqt-22 protocol=moqt-22 transport=quic role=publisher
+relay-1        | {"time":0.62113,"name":"moqt:control_message_parsed","data":{"stream_id":0,"message":{"type":"publish","request_id":0,"track_namespace":["moq-test","interop","a059b162a9edb5996f8af808a7aaa869","moq-test-00","0","10","3","24","7","3","40","24","2","7","2","0","-1","-1","0"],"track_name":{"length":10,"payload_length":10,"data":"746573742d747261636b"},"track_alias":0}}}
+relay-1        | {"time":0.664624,"name":"moqt:control_message_created","data":{"stream_id":0,"message":{"type":"request_error","error_code":3,"retry_interval":0,"error_reason":"PUBLISH is not supported"}}}
+ Compose Stopping Gracefully Stopping... press Ctrl+C again to force
+ Container main-test-client-1 Stopping 
+ Container main-test-client-1 Stopped 
+ Container main-relay-1 Stopping 
+ Container main-relay-1 Stopped 
+
+make: *** [Makefile:86: test] Error 130
