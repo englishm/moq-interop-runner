@@ -24,6 +24,15 @@ as participants revisit them; adding a label does not change their behavior.
 | `announce-subscribe` | Subscription | [TEST-CASES.md](./TEST-CASES.md#announce-subscribe) |
 | `subscribe-before-announce` | Subscription | [TEST-CASES.md](./TEST-CASES.md#subscribe-before-announce) |
 | `publish-subscribe-media` | Media delivery | [TEST-CASES.md](./TEST-CASES.md#publish-subscribe-media) |
+| `data-subgroup-basic` | Data plane | [data-plane/data-subgroup-basic.md](./data-plane/data-subgroup-basic.md) |
+| `data-subgroup-per-group-eog` | Data plane | [data-plane/data-subgroup-per-group-eog.md](./data-plane/data-subgroup-per-group-eog.md) |
+| `data-subgroup-per-object` | Data plane | [data-plane/data-subgroup-per-object.md](./data-plane/data-subgroup-per-object.md) |
+| `data-two-subgroups-eog` | Data plane | [data-plane/data-two-subgroups-eog.md](./data-plane/data-two-subgroups-eog.md) |
+| `data-datagram` | Data plane | [data-plane/data-datagram.md](./data-plane/data-datagram.md) |
+| `data-datagram-eog` | Data plane | [data-plane/data-datagram-eog.md](./data-plane/data-datagram-eog.md) |
+| `data-extensions` | Data plane | [data-plane/data-extensions.md](./data-plane/data-extensions.md) |
+| `data-increments` | Data plane | [data-plane/data-increments.md](./data-plane/data-increments.md) |
+| `data-forward-zero` | Data plane | [data-plane/data-forward-zero.md](./data-plane/data-forward-zero.md) |
 | `cmsf-live-join` | Media | [media/cmsf-live-join.md](./media/cmsf-live-join.md) |
 | `cmsf-late-join-idle-catalog` | Media | [media/cmsf-late-join-idle-catalog.md](./media/cmsf-late-join-idle-catalog.md) |
 | `ts-carriage-integrity` | Media | [media/ts-carriage-integrity.md](./media/ts-carriage-integrity.md) |

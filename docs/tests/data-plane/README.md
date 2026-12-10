@@ -13,6 +13,21 @@ flow.
 
 - [`data-subgroup-basic`](./data-subgroup-basic.md) verifies baseline finite
   subgroup delivery through namespace-based routing.
+- [`data-subgroup-per-group-eog`](./data-subgroup-per-group-eog.md) adds End
+  of Group status objects.
+- [`data-subgroup-per-object`](./data-subgroup-per-object.md) puts every object
+  on a subgroup of its own.
+- [`data-two-subgroups-eog`](./data-two-subgroups-eog.md) splits each group
+  across two subgroups, with End of Group markers.
+- [`data-datagram`](./data-datagram.md) and
+  [`data-datagram-eog`](./data-datagram-eog.md) deliver objects as datagrams,
+  without and with End of Group status datagrams.
+- [`data-extensions`](./data-extensions.md) attaches an integer and a
+  byte-string extension to every object.
+- [`data-increments`](./data-increments.md) uses Group and Object IDs that
+  start above zero and skip values.
+- [`data-forward-zero`](./data-forward-zero.md) subscribes with Forward State 0
+  and expects no objects.
 
 ## Normal Publication Flow
 
