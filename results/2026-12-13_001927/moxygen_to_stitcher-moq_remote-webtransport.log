@@ -1,0 +1,66 @@
+Running tests against https://34-72-6-160.sslip.io:443...
+  Client: ghcr.io/facebookexperimental/moxygen-interop-client:latest-amd64
+docker run --rm --init \
+	 \
+	--network host \
+	-e RELAY_URL=https://34-72-6-160.sslip.io:443 \
+	 \
+	 \
+	-e TLS_DISABLE_VERIFY=false \
+	ghcr.io/facebookexperimental/moxygen-interop-client:latest-amd64
+TAP version 14
+# moxygen interop test client
+# Relay: https://34-72-6-160.sslip.io:443
+# Transport: WebTransport
+# Offered ALPNs: moqt-18, moqt-16, moqt-22 (from default)
+1..7
+ok 1 - setup-only
+  ---
+  duration_ms: 127
+  negotiated_version: draft-18
+  info: SETUP exchange completed successfully
+  ...
+E1213 00:22:24.697481     7 MoQRelaySession.cpp:1039] PublishNamespaceDone for unknown publishNamespace, sess=0x5c3ff6cc9490
+ok 2 - announce-only
+  ---
+  duration_ms: 148
+  negotiated_version: draft-18
+  info: PUBLISH_NAMESPACE completed successfully
+  ...
+E20261213 00:22:24.730634     7 HQSession.cpp:611] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=301f986816a9bc68, local=10.1.0.107:45896, 34.72.6.160:443=upstream, drain=done
+ok 3 - subscribe-error
+  ---
+  duration_ms: 137
+  negotiated_version: draft-18
+  info: Subscribe correctly returned error: unroutable
+  ...
+ok 4 - announce-subscribe
+  ---
+  duration_ms: 324
+  negotiated_version: draft-18
+  info: Publisher announced, subscriber subscribed successfully
+  ...
+E20261213 00:22:25.192837     7 HQSession.cpp:611] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=0c1426a12d5337b6, local=10.1.0.107:43458, 34.72.6.160:443=upstream, drain=done
+E20261213 00:22:25.194739     7 HQSession.cpp:611] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=cf4912505cd90ae9, local=10.1.0.107:50906, 34.72.6.160:443=upstream, drain=done
+ok 5 - publish-namespace-done
+  ---
+  duration_ms: 136
+  negotiated_version: draft-18
+  info: PUBLISH_NAMESPACE_OK received, PUBLISH_NAMESPACE_DONE sent
+  ...
+ok 6 - publish-namespace-multi-publisher-retention
+  ---
+  duration_ms: 810
+  negotiated_version: draft-18
+  info: Retained namespace and withdrawal reached both subscribers
+  ...
+E20261213 00:22:26.140556     7 HQSession.cpp:611] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=2675fb13b9def9e4, local=10.1.0.107:44921, 34.72.6.160:443=upstream, drain=done
+E20261213 00:22:26.140805     7 HQSession.cpp:611] Connection closed with error err=91141958510812 msg=Client closed by peer reason= proto=h3, client CID=, server CID=8c461ad40e06ab5b, local=10.1.0.107:57573, 34.72.6.160:443=upstream, drain=done
+E20261213 00:22:26.141081     7 HQSession.cpp:611] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=0517d7f300e30e7e, local=10.1.0.107:34801, 34.72.6.160:443=upstream, drain=done
+E20261213 00:22:26.141211     7 HQSession.cpp:611] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=472297b6a1ff73c3, local=10.1.0.107:46314, 34.72.6.160:443=upstream, drain=done
+ok 7 - subscribe-before-announce
+  ---
+  duration_ms: 758
+  negotiated_version: draft-18
+  info: Subscribe returned error (relay doesn't buffer pending subscriptions): unroutable
+  ...
