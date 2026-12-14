@@ -1,0 +1,69 @@
+Running tests against https://draft-18-interop.cloudflare.mediaoverquic.com:443/moq...
+  Client: ghcr.io/openmoq/moqx-interop-client:latest
+docker run --rm --init \
+	 \
+	--network host \
+	-e RELAY_URL=https://draft-18-interop.cloudflare.mediaoverquic.com:443/moq \
+	 \
+	 \
+	-e TLS_DISABLE_VERIFY=false \
+	ghcr.io/openmoq/moqx-interop-client:latest
+TAP version 14
+# moxygen interop test client
+# Relay: https://draft-18-interop.cloudflare.mediaoverquic.com:443/moq
+# Transport: WebTransport
+# Offered ALPNs: moqt-22, moqt-18, moqt-16 (from MOQT_VERSIONS)
+1..7
+ok 1 - setup-only
+  ---
+  duration_ms: 155
+  negotiated_version: draft-18
+  info: SETUP exchange completed successfully
+  ...
+E20261214 00:23:39.533730     7 HQSession.cpp:611] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=4ff31917e623176c, local=10.1.0.41:56536, 8.228.3.228:443=upstream, drain=done
+E1214 00:23:39.661649     7 MoQRelaySession.cpp:1013] PublishNamespaceDone for unknown publishNamespace, sess=0x56cc9a1c7c70
+ok 2 - announce-only
+  ---
+  duration_ms: 165
+  negotiated_version: draft-18
+  info: PUBLISH_NAMESPACE completed successfully
+  ...
+ok 3 - subscribe-error
+  ---
+  duration_ms: 162
+  negotiated_version: draft-18
+  info: Subscribe correctly returned error: peer stopped reading the request stream
+  ...
+E20261214 00:23:39.861328     7 HQSession.cpp:611] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=460cb4ae497c53c2, local=10.1.0.41:46485, 8.228.3.228:443=upstream, drain=done
+ok 4 - announce-subscribe
+  ---
+  duration_ms: 359
+  negotiated_version: draft-18
+  info: Publisher announced, subscriber subscribed successfully
+  ...
+E20261214 00:23:40.221187     7 HQSession.cpp:611] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=40a287db5f802863, local=10.1.0.41:45233, 8.228.3.228:443=upstream, drain=done
+ok 5 - publish-namespace-done
+  ---
+  duration_ms: 175
+  negotiated_version: draft-18
+  info: PUBLISH_NAMESPACE_OK received, PUBLISH_NAMESPACE_DONE sent
+  ...
+E1214 00:23:40.866018     7 MoQRelaySession.cpp:943] Invalid publishNamespace cancel requestID=0
+not ok 6 - publish-namespace-multi-publisher-retention
+  ---
+  duration_ms: 507
+  negotiated_version: draft-18
+  error: PUBLISH_NAMESPACE failed: peer stopped reading the request stream
+  ...
+E20261214 00:23:40.901057     7 HQSession.cpp:611] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=3a82c3bc89324027, local=10.1.0.41:41008, 8.228.3.228:443=upstream, drain=done
+E20261214 00:23:40.903671     7 HQControlCodec.h:58] Unexpected control stream EOF
+E20261214 00:23:40.903694     7 HQSession.cpp:3079] Got error on control stream error=HTTP: Critical stream was closed streamID=3 sess=proto=h3, client CID=, server CID=95433dbde72b7c4f, local=10.1.0.41:33982, 8.228.3.228:443=upstream, drain=done
+E20261214 00:23:40.904059     7 HQSession.cpp:611] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=d0f918f99eb2c6aa, local=10.1.0.41:58040, 8.228.3.228:443=upstream, drain=done
+ok 7 - subscribe-before-announce
+  ---
+  duration_ms: 829
+  negotiated_version: draft-18
+  info: Subscribe returned error (relay doesn't buffer pending subscriptions): peer stopped reading the request stream
+  ...
+E20261214 00:23:41.733215     7 HQSession.cpp:611] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=9eb681a019418d17, local=10.1.0.41:58189, 8.228.3.228:443=upstream, drain=done
+make: *** [Makefile:122: test-external] Error 1

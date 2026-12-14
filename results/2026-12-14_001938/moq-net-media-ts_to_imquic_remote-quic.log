@@ -1,0 +1,116 @@
+Running tests against moqt://lminiero.it:9000...
+  Client: ghcr.io/englishm/moq-interop-runner-moq-net-media-ts-client:latest
+docker run --rm --init \
+	 \
+	--network host \
+	-e RELAY_URL=moqt://lminiero.it:9000 \
+	 \
+	 \
+	-e TLS_DISABLE_VERIFY=false \
+	ghcr.io/englishm/moq-interop-runner-moq-net-media-ts-client:latest
+TAP version 14
+# moq-net-media-ts-client v0.1.0 (moq-net 0.3.15 via moq-tokio 0.19.28)
+# Relay: moqt://lminiero.it:9000
+# Offered: moq-transport-22, moq-transport-21, moq-transport-20, moq-transport-19, moq-transport-18
+# Fixture: mpeg-ts 20015 ms, 2000000 b/s, 26616 packets (2771 null); moq-dev-m2ts 20 groups, 1019 objects
+1..2
+# Subtest: ts-carriage-integrity
+    1..9
+    ok 1 - catalog (equal to the published catalog, 65 bytes)
+    not ok 2 - byte-identical (ends at fixture packet 1240, before the fixture's end)
+    ok 3 - ordering (46 objects in groups 0-0, in order)
+    not ok 4 - decode (video 23, audio 40 frames from packet 0, not as the fixture predicts)
+    ok 5 - packet-alignment (1221 packets)
+    ok 6 - transport-errors (0 packets with transport_error_indicator set)
+    ok 7 - continuity (0 TSDuck continuity reports)
+    ok 8 - psi-unchanged (PAT and 1 PMT(s) as in the fixture)
+    ok 9 - group-starts (1 groups, each at a random access point)
+not ok 1 - ts-carriage-integrity
+  ---
+  duration_ms: 33182
+  implementation_version: "0.1.0"
+  test_spec_revision: 1
+  media_format: "mpeg-ts"
+  ts_packaging: "moq-dev-m2ts"
+  sessions:
+    publisher:
+      moqt_version: "moqt-22"
+      transport: "quic"
+      alpn: "moqt-22"
+    subscriber:
+      moqt_version: "moqt-22"
+      transport: "quic"
+      alpn: "moqt-22"
+  run_id: "a32b3f441b26b270268b71fbcf5ddb93"
+  namespace: "moq-test/ts-carriage-integrity/a32b3f441b26b270268b71fbcf5ddb93"
+  catalog_ms: 285
+  join_offset_ms: -790
+  track_end: "not ended by the deadline"
+  ts_packets_received: 1221
+  ts_null_packets_received: 94
+  first_mismatch:
+    packet: 1221
+    expected: "PID 0x0100 CC 6"
+  groups_received: 1
+  objects_received: 46
+  bytes_received: 229548
+  first_group: 0
+  last_group: 0
+  ts_first_object: 0
+  ts_decode_start_packet: 0
+  ts_decoded_frames: "video 23, audio 40"
+  ts_expected_frames: "video 500, audio 939"
+  message: "byte-identical: ends at fixture packet 1240, before the fixture's end"
+  ...
+# Subtest: ts-late-subscriber
+    1..10
+    ok 1 - catalog (equal to the published catalog, 65 bytes)
+    not ok 2 - byte-identical (ends at fixture packet 11833, before the fixture's end)
+    ok 3 - ordering (44 objects in groups 8-8, in order)
+    not ok 4 - decode (video 22, audio 48 frames from packet 0, not as the fixture predicts)
+    ok 5 - packet-alignment (1169 packets)
+    ok 6 - transport-errors (0 packets with transport_error_indicator set)
+    ok 7 - continuity (0 TSDuck continuity reports)
+    ok 8 - psi-unchanged (PAT and 1 PMT(s) as in the fixture)
+    ok 9 - group-starts (1 groups, each at a random access point)
+    ok 10 - join-point (lowest group 8, with group 8 open at the SUBSCRIBE)
+not ok 2 - ts-late-subscriber
+  ---
+  duration_ms: 31443
+  implementation_version: "0.1.0"
+  test_spec_revision: 1
+  media_format: "mpeg-ts"
+  ts_packaging: "moq-dev-m2ts"
+  sessions:
+    publisher:
+      moqt_version: "moqt-22"
+      transport: "quic"
+      alpn: "moqt-22"
+    subscriber:
+      moqt_version: "moqt-22"
+      transport: "quic"
+      alpn: "moqt-22"
+  run_id: "39f9c89169c762e6b702b86a684aab61"
+  namespace: "moq-test/ts-late-subscriber/39f9c89169c762e6b702b86a684aab61"
+  catalog_ms: 296
+  join_offset_ms: 8501
+  join_group: 8
+  join_group_ok: 8
+  track_end: "not ended by the deadline"
+  ts_packets_received: 1169
+  ts_null_packets_received: 143
+  first_mismatch:
+    packet: 1169
+    expected: "PID 0x0100 CC 10"
+  groups_received: 1
+  objects_received: 44
+  bytes_received: 219772
+  first_group: 8
+  last_group: 8
+  ts_first_object: 0
+  ts_decode_start_packet: 0
+  ts_decoded_frames: "video 22, audio 48"
+  ts_expected_frames: "video 300, audio 571"
+  message: "byte-identical: ends at fixture packet 11833, before the fixture's end"
+  ...
+make: *** [Makefile:122: test-external] Error 1
