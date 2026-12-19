@@ -1,0 +1,68 @@
+Running tests against https://draft-18-interop.cloudflare.mediaoverquic.com:443/moq...
+  Client: ghcr.io/facebookexperimental/moxygen-interop-client:latest-amd64
+docker run --rm --init \
+	 \
+	--network host \
+	-e RELAY_URL=https://draft-18-interop.cloudflare.mediaoverquic.com:443/moq \
+	 \
+	 \
+	-e TLS_DISABLE_VERIFY=false \
+	ghcr.io/facebookexperimental/moxygen-interop-client:latest-amd64
+TAP version 14
+# moxygen interop test client
+# Relay: https://draft-18-interop.cloudflare.mediaoverquic.com:443/moq
+# Transport: WebTransport
+# Offered ALPNs: moqt-18, moqt-16, moqt-22 (from default)
+1..7
+ok 1 - setup-only
+  ---
+  duration_ms: 228
+  negotiated_version: draft-18
+  info: SETUP exchange completed successfully
+  ...
+E20261219 00:18:10.932606     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=15a9546e2ffbc1d3, local=10.1.0.85:38606, 8.228.3.228:443=upstream, drain=done
+E1219 00:18:11.160867     7 MoQRelaySession.cpp:1040] PublishNamespaceDone for unknown publishNamespace, sess=0x5621914b28b0
+ok 2 - announce-only
+  ---
+  duration_ms: 292
+  negotiated_version: draft-18
+  info: PUBLISH_NAMESPACE completed successfully
+  ...
+ok 3 - subscribe-error
+  ---
+  duration_ms: 273
+  negotiated_version: draft-18
+  info: Subscribe correctly returned error: not found: Track not found [error:341b33b1-fb3f-4fbd-bb40-c7678bb20df1]
+  ...
+E20261219 00:18:11.499480     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=ceca2cfa6e359385, local=10.1.0.85:44069, 8.228.3.228:443=upstream, drain=done
+ok 4 - announce-subscribe
+  ---
+  duration_ms: 631
+  negotiated_version: draft-18
+  info: Publisher announced, subscriber subscribed successfully
+  ...
+E20261219 00:18:12.130856     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=ac1278694d056a97, local=10.1.0.85:51089, 8.228.3.228:443=upstream, drain=done
+ok 5 - publish-namespace-done
+  ---
+  duration_ms: 332
+  negotiated_version: draft-18
+  info: PUBLISH_NAMESPACE_OK received, PUBLISH_NAMESPACE_DONE sent
+  ...
+E20261219 00:18:12.463176     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=723bae7229bceabc, local=10.1.0.85:39182, 8.228.3.228:443=upstream, drain=done
+E1219 00:18:13.235003     7 MoQRelaySession.cpp:970] Invalid publishNamespace cancel requestID=0
+not ok 6 - publish-namespace-multi-publisher-retention
+  ---
+  duration_ms: 836
+  negotiated_version: draft-18
+  error: PUBLISH_NAMESPACE failed: peer stopped reading the request stream
+  ...
+E20261219 00:18:13.300695     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=812782c6d0515ca4, local=10.1.0.85:40953, 8.228.3.228:443=upstream, drain=done
+ok 7 - subscribe-before-announce
+  ---
+  duration_ms: 984
+  negotiated_version: draft-18
+  info: Subscribe returned error (relay doesn't buffer pending subscriptions): peer stopped reading the request stream
+  ...
+E20261219 00:18:14.285778     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=14872b8ebf55db59, local=10.1.0.85:37859, 8.228.3.228:443=upstream, drain=done
+E20261219 00:18:14.286605     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason= proto=h3, client CID=, server CID=5d6feeca68906ae4, local=10.1.0.85:47635, 8.228.3.228:443=upstream, drain=done
+make: *** [Makefile:122: test-external] Error 1
