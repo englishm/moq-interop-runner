@@ -1,0 +1,118 @@
+Running tests against moqt://lminiero.it:9000...
+  Client: ghcr.io/englishm/moq-interop-runner-moq-net-media-ts-client:latest
+docker run --rm --init \
+	 \
+	--network host \
+	-e RELAY_URL=moqt://lminiero.it:9000 \
+	 \
+	 \
+	-e TLS_DISABLE_VERIFY=false \
+	ghcr.io/englishm/moq-interop-runner-moq-net-media-ts-client:latest
+TAP version 14
+# moq-net-media-ts-client v0.1.0 (moq-net 0.3.15 via moq-tokio 0.19.28)
+# Relay: moqt://lminiero.it:9000
+# Offered: moq-transport-22, moq-transport-21, moq-transport-20, moq-transport-19, moq-transport-18
+# Fixture: mpeg-ts 20015 ms, 2000000 b/s, 26616 packets (2771 null); moq-dev-m2ts 20 groups, 1019 objects
+1..2
+# Subtest: ts-carriage-integrity
+    1..9
+    ok 1 - catalog (equal to the published catalog, 65 bytes)
+    not ok 2 - byte-identical (ends at fixture packet 904, before the fixture's end)
+    ok 3 - ordering (33 objects in groups 0-0, in order)
+    not ok 4 - decode (ffprobe: [h264 @ 0x5647b30f0580] error while decoding MB 25 17, bytestream -49)
+    ok 5 - packet-alignment (876 packets)
+    ok 6 - transport-errors (0 packets with transport_error_indicator set)
+    not ok 7 - continuity (1 TSDuck continuity reports)
+    ok 8 - psi-unchanged (PAT and 1 PMT(s) as in the fixture)
+    ok 9 - group-starts (1 groups, each at a random access point)
+not ok 1 - ts-carriage-integrity
+  ---
+  duration_ms: 33646
+  implementation_version: "0.1.0"
+  test_spec_revision: 1
+  media_format: "mpeg-ts"
+  ts_packaging: "moq-dev-m2ts"
+  sessions:
+    publisher:
+      moqt_version: "moqt-22"
+      transport: "quic"
+      alpn: "moqt-22"
+    subscriber:
+      moqt_version: "moqt-22"
+      transport: "quic"
+      alpn: "moqt-22"
+  run_id: "095a2af6d9409c6eadaebc4bd23ff945"
+  namespace: "moq-test/ts-carriage-integrity/095a2af6d9409c6eadaebc4bd23ff945"
+  catalog_ms: 439
+  join_offset_ms: -934
+  track_end: "not ended by the deadline"
+  ts_packets_received: 876
+  ts_null_packets_received: 58
+  first_mismatch:
+    packet: 876
+    expected: "PID 0x0100 CC 13"
+  groups_received: 1
+  objects_received: 33
+  bytes_received: 164688
+  first_group: 0
+  last_group: 0
+  ts_first_object: 0
+  ts_decode_start_packet: 0
+  ts_decoded_frames: "video 17, audio 24"
+  ts_expected_frames: "video 500, audio 939"
+  ts_continuity_first: "* new TSDuck version 3.46-5001 is available (yours is 3.45-4798), use 'tsversion --upgrade' or see https://tsduck.io/"
+  message: "byte-identical: ends at fixture packet 904, before the fixture's end"
+  ...
+# Subtest: ts-late-subscriber
+    1..10
+    ok 1 - catalog (equal to the published catalog, 65 bytes)
+    not ok 2 - byte-identical (ends at fixture packet 11648, before the fixture's end)
+    ok 3 - ordering (37 objects in groups 8-8, in order)
+    not ok 4 - decode (ffprobe: [h264 @ 0x55fb11657580] error while decoding MB 28 16, bytestream -25)
+    ok 5 - packet-alignment (982 packets)
+    ok 6 - transport-errors (0 packets with transport_error_indicator set)
+    not ok 7 - continuity (1 TSDuck continuity reports)
+    ok 8 - psi-unchanged (PAT and 1 PMT(s) as in the fixture)
+    ok 9 - group-starts (1 groups, each at a random access point)
+    ok 10 - join-point (lowest group 8, with group 8 open at the SUBSCRIBE, 9 at SUBSCRIBE_OK)
+not ok 2 - ts-late-subscriber
+  ---
+  duration_ms: 31222
+  implementation_version: "0.1.0"
+  test_spec_revision: 1
+  media_format: "mpeg-ts"
+  ts_packaging: "moq-dev-m2ts"
+  sessions:
+    publisher:
+      moqt_version: "moqt-22"
+      transport: "quic"
+      alpn: "moqt-22"
+    subscriber:
+      moqt_version: "moqt-22"
+      transport: "quic"
+      alpn: "moqt-22"
+  run_id: "64ce2463f85b3da0dcc3aba311035834"
+  namespace: "moq-test/ts-late-subscriber/64ce2463f85b3da0dcc3aba311035834"
+  catalog_ms: 437
+  join_offset_ms: 8501
+  join_group: 8
+  join_group_ok: 9
+  track_end: "not ended by the deadline"
+  ts_packets_received: 982
+  ts_null_packets_received: 109
+  first_mismatch:
+    packet: 982
+    expected: "PID 0x0100 CC 7"
+  groups_received: 1
+  objects_received: 37
+  bytes_received: 184616
+  first_group: 8
+  last_group: 8
+  ts_first_object: 0
+  ts_decode_start_packet: 0
+  ts_decoded_frames: "video 19, audio 40"
+  ts_expected_frames: "video 300, audio 571"
+  ts_continuity_first: "* new TSDuck version 3.46-5001 is available (yours is 3.45-4798), use 'tsversion --upgrade' or see https://tsduck.io/"
+  message: "byte-identical: ends at fixture packet 11648, before the fixture's end"
+  ...
+make: *** [Makefile:122: test-external] Error 1
