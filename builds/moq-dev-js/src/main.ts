@@ -191,7 +191,6 @@ function certHash(): Uint8Array<ArrayBuffer> | undefined {
 	return new Uint8Array(createHash("sha256").update(der).digest());
 }
 
-type Established = Awaited<ReturnType<typeof Moq.Connection.connect>>;
 type ConnectProps = Parameters<typeof Moq.Connection.connect>[0];
 
 interface Ends {
@@ -204,7 +203,7 @@ async function connect(
 	relayUrl: string,
 	tlsDisableVerify: boolean,
 	ends: Ends = {},
-): Promise<Established> {
+): Promise<Moq.Connection.Session> {
 	const url = new URL(relayUrl);
 	let webtransport: ConnectProps["webtransport"];
 
@@ -230,13 +229,16 @@ async function connect(
 
 // Test implementations
 
-async function closeConn(conn: Established) {
-	conn.close();
-	await Promise.race([conn.closed, sleep(200)]);
+async function closeConn(conn: Moq.Connection.Session) {
+	await Promise.race([conn.close(), sleep(200)]);
 }
 
 // Fail when the session ends during the grace window.
-async function assertOpen(conn: Established, ms: number, what: string) {
+async function assertOpen(
+	conn: Moq.Connection.Session,
+	ms: number,
+	what: string,
+) {
 	const wait = await Promise.race([
 		sleep(ms).then(() => "open" as const),
 		conn.closed.then((err: Error | null) => err),
@@ -248,24 +250,26 @@ async function assertOpen(conn: Established, ms: number, what: string) {
 	}
 }
 
+// Wait until a path is served, returning its broadcast.
 async function waitBroadcast(
-	requesting: Moq.Origin.Requesting,
+	following: Moq.Origin.Following,
 	ms: number,
 ): Promise<Moq.Broadcast.Consumer> {
 	const deadline = Date.now() + ms;
 	for (;;) {
-		const active = requesting.active.peek();
+		const active = following.active.peek();
 		if (active) return active;
-		if (requesting.unroutable.peek()) {
-			throw new Error("broadcast unroutable");
+		const closed = following.closed.peek();
+		if (closed !== undefined) {
+			throw closed ?? new Error("follower closed");
 		}
 		const remaining = deadline - Date.now();
 		if (remaining <= 0) {
 			throw new Error(`timeout after ${ms}ms waiting for broadcast`);
 		}
 		await Promise.race([
-			requesting.active.changed(),
-			requesting.unroutable.changed(),
+			following.active.changed(),
+			following.closed,
 			sleep(remaining),
 		]);
 	}
@@ -276,12 +280,12 @@ function publishNamespace(track?: string): {
 	broadcast: Moq.Broadcast.Producer;
 } {
 	const origin = new Moq.Origin.Producer();
-	const broadcast = origin.createBroadcast(Moq.Path.from(TEST_NAMESPACE));
+	const route = origin.route(Moq.Path.from(TEST_NAMESPACE), { hidden: true });
 	if (track) {
-		broadcast.createTrack(track);
+		route.broadcast.createTrack(track, {});
 	}
-	broadcast.announce();
-	return { origin, broadcast };
+	route.announce();
+	return { origin, broadcast: route.broadcast };
 }
 
 async function testSetupOnly(
@@ -345,13 +349,13 @@ async function nextNamespaceState(
 ): Promise<boolean> {
 	const deadline = Date.now() + ms;
 	for (;;) {
-		const update = await withTimeout<Moq.Announce.Update | undefined>(
+		const event = await withTimeout<Moq.Announce.Event | undefined>(
 			announced.next(),
 			Math.max(deadline - Date.now(), 0),
 			label,
 		);
-		if (!update) throw new Error("namespace subscription closed");
-		if (update.prefix === prefix) return update.kind !== "retracted";
+		if (!event) throw new Error("namespace subscription closed");
+		if (event.prefix === prefix) return event.kind === "present";
 	}
 }
 
@@ -371,11 +375,10 @@ async function testSubscribeNamespaceLifecycle(
 		2000,
 		"subscriber connect",
 	);
-	const announced = subConn.announced(Moq.Path.Pattern.subtree(namespace));
+	const announced = subConn.announced(namespace);
 
 	const pubOrigin = new Moq.Origin.Producer();
-	const broadcast = pubOrigin.createBroadcast(namespace);
-	broadcast.announce();
+	const { broadcast } = pubOrigin.route(namespace);
 	const pubConn = await withTimeout(
 		connect(relayUrl, tlsDisableVerify, { publish: pubOrigin.consume() }),
 		2000,
@@ -412,7 +415,11 @@ async function testSubscribeError(
 	// subscription that closes without data all count. Receiving a group does not.
 	const requesting = origin.request(Moq.Path.from("nonexistent/namespace"));
 	try {
-		const broadcast = await waitBroadcast(requesting, 1500);
+		const broadcast = await withTimeout(
+			requesting.broadcast(),
+			1500,
+			"broadcast",
+		);
 		const track = broadcast.track(TEST_TRACK).subscribe().ordered();
 		try {
 			const group = await withTimeout(
@@ -464,15 +471,13 @@ async function testAnnounceSubscribe(
 		"subscriber connect",
 	);
 
-	const requesting = subOrigin.request(Moq.Path.from(TEST_NAMESPACE), {
-		announced: true,
-	});
-	const subBroadcast = await waitBroadcast(requesting, 1500);
+	const following = subOrigin.follow(Moq.Path.from(TEST_NAMESPACE));
+	const subBroadcast = await waitBroadcast(following, 1500);
 	const track = subBroadcast.track(TEST_TRACK).subscribe();
 	await withTimeout(track.info(), 1500, "subscribe response");
 
 	broadcast.close();
-	requesting.close();
+	following.close();
 	await closeConn(pubConn);
 	await closeConn(subConn);
 	pubOrigin.close();
@@ -493,9 +498,7 @@ async function testSubscribeBeforeAnnounce(
 		"subscriber connect",
 	);
 
-	const requesting = subOrigin.request(Moq.Path.from(TEST_NAMESPACE), {
-		announced: true,
-	});
+	const following = subOrigin.follow(Moq.Path.from(TEST_NAMESPACE));
 
 	// Publisher connects 500ms later
 	await sleep(500);
@@ -509,7 +512,7 @@ async function testSubscribeBeforeAnnounce(
 
 	// Either a late success or a clean error is valid for this ordering.
 	try {
-		const subBroadcast = await waitBroadcast(requesting, 2000);
+		const subBroadcast = await waitBroadcast(following, 2000);
 		const track = subBroadcast.track(TEST_TRACK).subscribe();
 		await Promise.race([track.info(), track.closed, sleep(2000)]);
 	} catch {
@@ -517,7 +520,7 @@ async function testSubscribeBeforeAnnounce(
 	}
 
 	broadcast.close();
-	requesting.close();
+	following.close();
 	await closeConn(pubConn);
 	await closeConn(subConn);
 	pubOrigin.close();
@@ -557,11 +560,11 @@ async function waitTrue(
 // once both subscriptions are established. Returns the broadcast, which must outlive the
 // subscriber's reads.
 async function serveSubgroupBasic(
-	dynamic: Moq.Origin.Dynamic,
+	claim: Moq.Origin.Claim,
 	path: Moq.Path.Valid,
 	subscribed: Promise<void>,
 ): Promise<Moq.Broadcast.Producer> {
-	const requests = dynamic.requested();
+	const requests = claim.requested();
 	const next = await withTimeout<IteratorResult<Moq.Origin.Request>>(
 		requests.next(),
 		5000,
@@ -575,28 +578,34 @@ async function serveSubgroupBasic(
 	}
 
 	const broadcast = new Moq.Broadcast.Producer();
-	const track = broadcast.createTrack(SUBGROUP_BASIC_TRACK);
-	request.accept(broadcast);
+	// Untimed, so objects carry no Timestamp property, and never stale, so a relay may deliver
+	// every group however late.
+	const track = broadcast.createTrack(SUBGROUP_BASIC_TRACK, { maxAge: null });
+	if (!track) throw new Error("failed to create track");
+	request.serve(broadcast);
 
 	// Objects start once both subscriptions are established, as the normal publication flow
 	// orders. The relay answers downstream only after the upstream SUBSCRIBE_OK, so waiting
 	// for the subscriber's answer keeps object 0 out of that SUBSCRIBE_OK's Largest Location,
 	// which would leave the relay to recover it with a joining FETCH.
-	await waitTrue(track.used, 5000, "relay subscribing");
+	await waitTrue(track.demand().wanted, 5000, "relay subscribing");
 	await subscribed;
 
 	for (let sequence = 0; sequence < SUBGROUP_BASIC_GROUPS; sequence++) {
-		const group = track.appendGroup();
-		for (let object = 0; object < SUBGROUP_BASIC_OBJECTS; object++) {
-			if (sequence > 0 || object > 0) await sleep(2);
-			group.writeFrame({
-				payload: subgroupBasicPayload(object),
-				timestamp: Moq.Time.Timestamp.now(),
-			});
+		if (sequence > 0) await sleep(2);
+		// An untimed frame is stamped with its group's key, which is the Group ID.
+		const timestamp = Moq.Time.Timestamp.unscaled(sequence);
+		const group = track.appendGroup({
+			payload: subgroupBasicPayload(0),
+			timestamp,
+		});
+		for (let object = 1; object < SUBGROUP_BASIC_OBJECTS; object++) {
+			await sleep(2);
+			group.writeFrame({ payload: subgroupBasicPayload(object), timestamp });
 		}
-		group.close();
+		group.finish();
 	}
-	track.close();
+	track.finish();
 	return broadcast;
 }
 
@@ -604,16 +613,20 @@ async function serveSubgroupBasic(
 // returning how many arrived once the track ends.
 async function receiveSubgroupBasic(
 	origin: Moq.Origin.Producer,
+	prefix: Moq.Path.Valid,
 	path: Moq.Path.Valid,
 	established: () => void,
 ): Promise<number> {
-	const requesting = origin.request(path, { announced: true });
+	// A relay answers SUBSCRIBE_NAMESPACE with namespaces at or beneath the one asked for, so
+	// listing the routing prefix is what discovers it: following the tuple alone asks beneath it.
+	const listing = origin.announced(prefix);
+	const following = origin.follow(path);
 	try {
-		const broadcast = await waitBroadcast(requesting, 5000);
+		const broadcast = await waitBroadcast(following, 5000);
 		// Verified against the expected set, so keep every group however late it lands.
 		const subscriber = broadcast
 			.track(SUBGROUP_BASIC_TRACK)
-			.subscribe({ maxAge: Moq.Time.Milli(10_000) });
+			.subscribe({ ranges: [{ start: { live: { min: null, max: null } } }] });
 		await withTimeout(subscriber.info(), 5000, "SUBSCRIBE_OK");
 		established();
 
@@ -624,13 +637,13 @@ async function receiveSubgroupBasic(
 				const group = await subscriber.recvGroup();
 				if (!group) return;
 				for (;;) {
-					const frame = await group.readFrameSequence();
+					const frame = await group.readFrameIndex();
 					if (!frame) break;
-					const at = `(${group.sequence}, ${frame.sequence})`;
-					const expected = subgroupBasicPayload(frame.sequence);
+					const at = `(${group.start}, ${frame.index})`;
+					const expected = subgroupBasicPayload(frame.index);
 					if (
-						group.sequence >= SUBGROUP_BASIC_GROUPS ||
-						frame.sequence >= SUBGROUP_BASIC_OBJECTS
+						group.start >= SUBGROUP_BASIC_GROUPS ||
+						frame.index >= SUBGROUP_BASIC_OBJECTS
 					) {
 						failures.push(`unexpected object ${at}`);
 					} else if (seen.has(at)) {
@@ -669,7 +682,8 @@ async function receiveSubgroupBasic(
 		subscriber.close();
 		return seen.size;
 	} finally {
-		requesting.close();
+		listing.close();
+		following.close();
 	}
 }
 
@@ -687,7 +701,7 @@ async function testDataSubgroupBasic(
 	const path = Moq.Path.join(prefix, Moq.Path.from(SUBGROUP_BASIC_TUPLE));
 
 	const pubOrigin = new Moq.Origin.Producer();
-	const dynamic = pubOrigin.dynamic(prefix);
+	const claim = pubOrigin.claim(prefix);
 	const pubConn = await withTimeout(
 		connect(relayUrl, tlsDisableVerify, { publish: pubOrigin.consume() }),
 		5000,
@@ -699,7 +713,7 @@ async function testDataSubgroupBasic(
 	const subRoot = new Moq.Origin.Producer();
 	const subOrigin = subRoot.scope(
 		Moq.Path.empty(),
-		new Moq.Path.Patterns([Moq.Path.Pattern.subtree(prefix)]),
+		Moq.Path.Prefixes.parse([prefix]),
 	);
 	const subConn = await withTimeout(
 		connect(relayUrl, tlsDisableVerify, { consume: subOrigin }),
@@ -711,15 +725,15 @@ async function testDataSubgroupBasic(
 	const subscribed = new Promise<void>((resolve) => {
 		established = resolve;
 	});
-	const serving = serveSubgroupBasic(dynamic, path, subscribed);
+	const serving = serveSubgroupBasic(claim, path, subscribed);
 	// A failed publisher otherwise surfaces only as missing objects.
 	await Promise.race([
-		receiveSubgroupBasic(subOrigin, path, established),
+		receiveSubgroupBasic(subOrigin, prefix, path, established),
 		serving.then(() => new Promise<never>(() => {})),
 	]);
 
 	(await serving).close();
-	dynamic.close();
+	claim.close();
 	await closeConn(pubConn);
 	await closeConn(subConn);
 	pubOrigin.close();
@@ -749,7 +763,7 @@ const tests: TestName[] = args.test
 	: [...TESTS];
 
 tap("TAP version 14");
-tap("# moq-dev-js-client v0.1.0 (@moq/net 0.4.7)");
+tap("# moq-dev-js-client v0.1.0 (@moq/net 0.22.2)");
 tap(`# Relay: ${args.relay}`);
 tap(`1..${tests.length}`);
 

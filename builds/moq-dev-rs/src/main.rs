@@ -2,8 +2,10 @@ use std::time::{Duration, Instant};
 
 use anyhow::Context;
 use clap::Parser;
-use moq_net::{broadcast, track, Error, Pattern, Patterns, Timestamp};
-use moq_tokio::moq_net;
+use moq_net::{
+    announce, broadcast, frame::Frame, origin, track, Prefix, Prefixes, SessionError, StreamError,
+    Timestamp,
+};
 
 #[derive(Parser)]
 #[command(name = "moq-dev-rs-client")]
@@ -103,15 +105,13 @@ async fn main() -> anyhow::Result<()> {
     };
 
     println!("TAP version 14");
-    println!("# moq-dev-rs-client v0.1.0 (moq-tokio 0.19.28)");
+    println!("# moq-dev-rs-client v0.1.0 (moq-tokio 0.22.4)");
     println!("# Relay: {}", cli.relay);
     println!("1..{}", tests.len());
 
     let relay_url = url::Url::parse(&cli.relay).context("invalid relay URL")?;
 
     let mut client_config = moq_tokio::connect::Config::default();
-    // Each test dials once; a dropped session is a failure, not something to redial.
-    client_config.once = Some(true);
     if cli.tls_disable_verify {
         client_config.tls.insecure = Some(true);
     }
@@ -139,7 +139,9 @@ async fn main() -> anyhow::Result<()> {
 
     let client = client_config
         .init(moq_tokio::quic::Config::default())
-        .context("failed to init client")?;
+        .context("failed to init client")?
+        // Each test dials once; a dropped session is a failure, not something to redial.
+        .with_reconnect(false);
 
     let mut all_passed = true;
 
@@ -263,23 +265,28 @@ async fn run_test_inner(
     }
 }
 
-/// Create and announce a broadcast at `path`.
-fn announce(origin: &moq_net::origin::Producer, path: &str) -> anyhow::Result<broadcast::Producer> {
-    let broadcast = origin
-        .create_broadcast(path)
-        .context("failed to create broadcast")?;
-    broadcast
-        .announce(Default::default())
-        .context("failed to announce broadcast")?;
-    Ok(broadcast)
+/// Announce a new broadcast at `path`, which stays up for as long as the route is held.
+fn announce(origin: &origin::Producer, path: &str) -> anyhow::Result<origin::Route> {
+    origin
+        .route(path, Default::default())
+        .context("failed to announce broadcast")
 }
 
 /// An origin that only asks the relay for announcements under `namespace`.
-fn scoped(namespace: &str) -> anyhow::Result<moq_net::origin::Producer> {
-    let pattern = Pattern::subtree(namespace).context("invalid namespace pattern")?;
+fn scoped(namespace: &str) -> anyhow::Result<origin::Producer> {
+    let prefix: Prefix = namespace.parse().context("invalid namespace prefix")?;
     moq_tokio::origin::spawn()
-        .scope("", &Patterns::from(pattern))
+        .scope("", &Prefixes::from(prefix))
         .context("failed to scope subscriber")
+}
+
+/// Wait for `path` to be served, then resolve its broadcast.
+async fn resolve(consumer: &origin::Consumer, path: &str) -> anyhow::Result<broadcast::Consumer> {
+    consumer
+        .follow(path, None)?
+        .available()
+        .await?
+        .context("namespace went offline")
 }
 
 fn negotiated(session: &moq_tokio::Connection) -> String {
@@ -296,11 +303,10 @@ async fn test_setup_only(
     let session = client
         .clone()
         .connect(relay_url.clone())
-        .established()
         .await
         .context("failed to connect")?;
     let negotiated = negotiated(&session);
-    session.abort(Error::Cancel);
+    session.abort(SessionError::Cancel.into());
 
     Ok(Diagnostics {
         negotiated: Some(negotiated),
@@ -314,13 +320,12 @@ async fn test_announce_only(
     relay_url: &url::Url,
 ) -> anyhow::Result<Diagnostics> {
     let origin = moq_tokio::origin::spawn();
-    let _broadcast = announce(&origin, TEST_NAMESPACE)?;
+    let _route = announce(&origin, TEST_NAMESPACE)?;
 
     let session = client
         .clone()
         .with_publisher(&origin)
         .connect(relay_url.clone())
-        .established()
         .await
         .context("failed to connect")?;
     let negotiated = negotiated(&session);
@@ -330,7 +335,7 @@ async fn test_announce_only(
         _ = tokio::time::sleep(Duration::from_millis(500)) => {}
     }
 
-    session.abort(Error::Cancel);
+    session.abort(SessionError::Cancel.into());
 
     Ok(Diagnostics {
         negotiated: Some(negotiated),
@@ -345,13 +350,12 @@ async fn test_publish_namespace_done(
     relay_url: &url::Url,
 ) -> anyhow::Result<Diagnostics> {
     let origin = moq_tokio::origin::spawn();
-    let broadcast = announce(&origin, TEST_NAMESPACE)?;
+    let route = announce(&origin, TEST_NAMESPACE)?;
 
     let session = client
         .clone()
         .with_publisher(&origin)
         .connect(relay_url.clone())
-        .established()
         .await
         .context("failed to connect")?;
     let negotiated = negotiated(&session);
@@ -361,14 +365,14 @@ async fn test_publish_namespace_done(
         _ = tokio::time::sleep(Duration::from_millis(500)) => {}
     }
 
-    broadcast.close();
+    route.broadcast().close();
 
     tokio::select! {
         result = session.closed() => anyhow::bail!("session closed after unpublish: {:?}", result),
         _ = tokio::time::sleep(Duration::from_millis(200)) => {}
     }
 
-    session.abort(Error::Cancel);
+    session.abort(SessionError::Cancel.into());
 
     Ok(Diagnostics {
         negotiated: Some(negotiated),
@@ -378,7 +382,7 @@ async fn test_publish_namespace_done(
 }
 
 async fn next_namespace_state(
-    announcements: &mut moq_net::announce::Consumer,
+    announcements: &mut announce::Consumer,
     namespace: &str,
 ) -> anyhow::Result<bool> {
     tokio::time::timeout(Duration::from_secs(3), async {
@@ -387,8 +391,10 @@ async fn next_namespace_state(
                 .next()
                 .await
                 .context("namespace subscription closed")?;
-            if event.prefix.as_str() == namespace {
-                return Ok(event.kind.is_active());
+            match event {
+                announce::Event::Present(a) if a.prefix.as_str() == namespace => return Ok(true),
+                announce::Event::Absent(a) if a.prefix.as_str() == namespace => return Ok(false),
+                _ => {}
             }
         }
     })
@@ -417,18 +423,16 @@ async fn test_subscribe_namespace_lifecycle(
         .clone()
         .with_subscriber(sub_origin)
         .connect(relay_url.clone())
-        .established()
         .await
         .context("namespace subscriber failed to connect")?;
     let negotiated = negotiated(&sub_session);
 
     let pub_origin = moq_tokio::origin::spawn();
-    let broadcast = announce(&pub_origin, &namespace)?;
+    let route = announce(&pub_origin, &namespace)?;
     let pub_session = client
         .clone()
         .with_publisher(&pub_origin)
         .connect(relay_url.clone())
-        .established()
         .await
         .context("namespace publisher failed to connect")?;
 
@@ -436,15 +440,14 @@ async fn test_subscribe_namespace_lifecycle(
         next_namespace_state(&mut announcements, &namespace).await?,
         "received NAMESPACE_DONE before NAMESPACE"
     );
-    broadcast.close();
-    drop(broadcast);
+    route.broadcast().close();
     anyhow::ensure!(
         !next_namespace_state(&mut announcements, &namespace).await?,
         "received duplicate NAMESPACE before NAMESPACE_DONE"
     );
 
-    pub_session.abort(Error::Cancel);
-    sub_session.abort(Error::Cancel);
+    pub_session.abort(SessionError::Cancel.into());
+    sub_session.abort(SessionError::Cancel.into());
 
     Ok(Diagnostics {
         negotiated: Some(negotiated),
@@ -460,10 +463,11 @@ async fn test_announce_subscribe(
 ) -> anyhow::Result<Diagnostics> {
     // Publisher setup
     let pub_origin = moq_tokio::origin::spawn();
-    let broadcast = announce(&pub_origin, TEST_NAMESPACE)?;
+    let route = announce(&pub_origin, TEST_NAMESPACE)?;
 
     // Create a track so subscriber can find it
-    let pub_track = broadcast
+    let pub_track = route
+        .broadcast()
         .create_track(TEST_TRACK, None)
         .context("failed to create track")?;
 
@@ -471,7 +475,6 @@ async fn test_announce_subscribe(
         .clone()
         .with_publisher(&pub_origin)
         .connect(relay_url.clone())
-        .established()
         .await
         .context("publisher failed to connect")?;
 
@@ -486,7 +489,6 @@ async fn test_announce_subscribe(
         .clone()
         .with_subscriber(sub_origin)
         .connect(relay_url.clone())
-        .established()
         .await
         .context("subscriber failed to connect")?;
     let negotiated = negotiated(&sub_session);
@@ -495,7 +497,7 @@ async fn test_announce_subscribe(
     // Wait for the exact path so unrelated relay announcements cannot produce a false pass.
     let sub_broadcast = tokio::time::timeout(
         Duration::from_millis(1500),
-        sub_consumer.routed_broadcast(TEST_NAMESPACE),
+        resolve(&sub_consumer, TEST_NAMESPACE),
     )
     .await
     .context("timeout waiting for the test namespace announcement")?
@@ -510,10 +512,10 @@ async fn test_announce_subscribe(
         .context("track subscription rejected")?;
 
     drop(subscriber);
-    pub_track.finish().context("failed to finish track")?;
-    broadcast.close();
-    pub_session.abort(Error::Cancel);
-    sub_session.abort(Error::Cancel);
+    let _finished = pub_track.finish().context("failed to finish track")?;
+    route.broadcast().close();
+    pub_session.abort(SessionError::Cancel.into());
+    sub_session.abort(SessionError::Cancel.into());
 
     Ok(Diagnostics {
         negotiated: Some(negotiated),
@@ -553,10 +555,8 @@ fn subgroup_basic_payload(object: u64) -> Vec<u8> {
 /// subscriber checks only what the track exposes: every object, and a clean end. A
 /// downstream PUBLISH_DONE with an error status aborts the track, which fails the test.
 ///
-/// Two departures from the specified stimulus come from moq-net itself: its SUBSCRIBE
-/// joins at the live edge (Largest Object plus a joining FETCH, or Next Object plus a fill
-/// from draft 20) instead of omitting the filter, and moq-tokio 0.19 stamps every object
-/// with a Timestamp property. Neither changes the object set a relay must deliver.
+/// One departure from the specified stimulus comes from moq-net itself: its SUBSCRIBE carries
+/// a filter instead of omitting it, which does not change the object set a relay must deliver.
 async fn test_data_subgroup_basic(
     client: &moq_tokio::Client,
     relay_url: &url::Url,
@@ -565,16 +565,15 @@ async fn test_data_subgroup_basic(
     let path = format!("{prefix}/{SUBGROUP_BASIC_TUPLE}");
 
     let pub_origin = moq_tokio::origin::spawn();
-    let dynamic = pub_origin
-        .dynamic(prefix.as_str(), Default::default())
+    let claim = pub_origin
+        .claim(prefix.as_str(), Default::default())
         .context("failed to publish the routing prefix")?;
     let pub_session = tokio::time::timeout(
         Duration::from_secs(5),
         client
             .clone()
             .with_publisher(&pub_origin)
-            .connect(relay_url.clone())
-            .established(),
+            .connect(relay_url.clone()),
     )
     .await
     .context("timeout connecting the publisher")?
@@ -584,13 +583,15 @@ async fn test_data_subgroup_basic(
     // prefix, which drafts before 16 forbid.
     let sub_origin = scoped(&prefix)?;
     let sub_consumer = sub_origin.consume();
+    // A relay answers SUBSCRIBE_NAMESPACE with namespaces at or beneath the one asked for, so
+    // listing the routing prefix is what discovers it: following the tuple alone asks beneath it.
+    let _listing = sub_consumer.announced();
     let sub_session = tokio::time::timeout(
         Duration::from_secs(5),
         client
             .clone()
             .with_subscriber(sub_origin)
-            .connect(relay_url.clone())
-            .established(),
+            .connect(relay_url.clone()),
     )
     .await
     .context("timeout connecting the subscriber")?
@@ -600,12 +601,12 @@ async fn test_data_subgroup_basic(
     // The publisher never returns on success: it keeps the track alive while the relay drains.
     let (established, subscribed) = tokio::sync::oneshot::channel();
     let received = tokio::select! {
-        res = serve_subgroup_basic(&dynamic, &path, subscribed) => return Err(res.unwrap_err()),
+        res = serve_subgroup_basic(&claim, &path, subscribed) => return Err(res.unwrap_err()),
         res = receive_subgroup_basic(&sub_consumer, &path, established) => res?,
     };
 
-    pub_session.abort(Error::Cancel);
-    sub_session.abort(Error::Cancel);
+    pub_session.abort(SessionError::Cancel.into());
+    sub_session.abort(SessionError::Cancel.into());
 
     Ok(Diagnostics {
         negotiated: Some(negotiated),
@@ -619,51 +620,67 @@ async fn test_data_subgroup_basic(
 /// Answer the relay's request for the tuple's namespace and publish the canonical objects
 /// once both subscriptions are established, then hold the track open until cancelled.
 async fn serve_subgroup_basic(
-    dynamic: &moq_net::origin::Dynamic,
+    claim: &origin::Claim,
     path: &str,
     subscribed: tokio::sync::oneshot::Receiver<()>,
 ) -> anyhow::Result<std::convert::Infallible> {
-    let request = tokio::time::timeout(Duration::from_secs(5), dynamic.requested_broadcast())
+    let request = tokio::time::timeout(Duration::from_secs(5), claim.requested())
         .await
         .context("timeout waiting for the relay to request the tuple's namespace")?
         .context("routing prefix closed")?;
     if request.path().as_str() != path {
         let requested = request.path().to_owned();
-        request.reject(Error::NotFound);
+        request.reject(StreamError::NotFound.into());
         anyhow::bail!("relay requested {requested}, expected {path}");
     }
 
     let broadcast = broadcast::Info::new().produce();
+    // Untimed, so objects carry no Timestamp property, and never stale, so a relay may deliver
+    // every group however late.
     let track = broadcast
-        .create_track(SUBGROUP_BASIC_TRACK, None)
+        .create_track(
+            SUBGROUP_BASIC_TRACK,
+            track::Info::default().with_max_age(None),
+        )
         .context("failed to create track")?;
-    request.accept(&broadcast);
+    request.serve(&broadcast);
 
     // Objects start once both subscriptions are established, as the normal publication flow
     // orders. The relay answers downstream only after the upstream SUBSCRIBE_OK, so waiting for
     // the subscriber's answer keeps object 0 out of that SUBSCRIBE_OK's Largest Location, which
     // would leave the relay to recover it with a joining FETCH.
-    tokio::time::timeout(Duration::from_secs(5), track.used())
-        .await
-        .context("timeout waiting for the relay to subscribe")?
-        .context("track closed before the relay subscribed")?;
+    let mut demand = track.demand();
+    tokio::time::timeout(Duration::from_secs(5), async {
+        while !demand.wanted() {
+            demand.wanted_changed().await?;
+        }
+        anyhow::Ok(())
+    })
+    .await
+    .context("timeout waiting for the relay to subscribe")?
+    .context("track closed before the relay subscribed")?;
     subscribed
         .await
         .context("subscriber gave up before SUBSCRIBE_OK")?;
 
     for sequence in 0..SUBGROUP_BASIC_GROUPS {
-        let mut group = track.append_group().context("failed to create group")?;
-        for object in 0..SUBGROUP_BASIC_OBJECTS {
-            if sequence > 0 || object > 0 {
-                tokio::time::sleep(Duration::from_millis(2)).await;
-            }
+        if sequence > 0 {
+            tokio::time::sleep(Duration::from_millis(2)).await;
+        }
+        // An untimed frame is stamped with its group's key, which is the Group ID.
+        let object = |id| Frame::new(Timestamp::unscaled(sequence), subgroup_basic_payload(id));
+        let mut group = track
+            .append_group(object(0))
+            .context("failed to create group")?;
+        for id in 1..SUBGROUP_BASIC_OBJECTS {
+            tokio::time::sleep(Duration::from_millis(2)).await;
             group
-                .write_frame(Timestamp::now(), subgroup_basic_payload(object))
+                .write_frame(object(id))
                 .context("failed to write object")?;
         }
         group.finish().context("failed to finish group")?;
     }
-    track.finish().context("failed to finish track")?;
+    let _finished = track.finish().context("failed to finish track")?;
 
     std::future::pending().await
 }
@@ -671,16 +688,20 @@ async fn serve_subgroup_basic(
 /// Subscribe to the canonical track through the relay and verify every object it delivers,
 /// returning how many arrived once the track ends.
 async fn receive_subgroup_basic(
-    consumer: &moq_net::origin::Consumer,
+    consumer: &origin::Consumer,
     path: &str,
     established: tokio::sync::oneshot::Sender<()>,
 ) -> anyhow::Result<usize> {
-    let broadcast = tokio::time::timeout(Duration::from_secs(5), consumer.routed_broadcast(path))
+    let broadcast = tokio::time::timeout(Duration::from_secs(5), resolve(consumer, path))
         .await
         .context("timeout waiting for the routing prefix")?
         .context("failed to resolve the tuple's namespace")?;
     // Verified against the expected set, so keep every group however late it lands.
-    let subscription = track::Subscription::default().with_max_age(Duration::from_secs(10));
+    let everything = track::Start::Live {
+        min: None,
+        max: None,
+    };
+    let subscription = track::Subscription::default().with_ranges([everything.into()]);
     let mut subscriber = tokio::time::timeout(
         Duration::from_secs(5),
         broadcast
@@ -697,7 +718,7 @@ async fn receive_subgroup_basic(
     let mut failures = Vec::new();
     let delivered = tokio::time::timeout(Duration::from_secs(10), async {
         while let Some(mut group) = subscriber.recv_group().await.context("track aborted")? {
-            let sequence = group.sequence;
+            let sequence = group.start;
             let mut object = 0;
             while let Some(frame) = group
                 .read_frame()
