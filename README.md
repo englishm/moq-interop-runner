@@ -69,6 +69,7 @@ Filter a single relay: `make interop-remote RELAY=moxygen`. See [Getting Started
 | moqtopus | Kota Yatagai | 18 | client |  |
 | xquic-client | Alibaba | 22 | client |  |
 | xquic-relay | Alibaba | 22 | relay | `https://moq.xquic.org:443/moqt` |
+| xRelay | Ant Group | 22 | relay | |
 | moq-web (Typescript) | Cisco | 18-22 | client | |
 | qdroid (Kotlin,C++) | Cisco | 18 | client | |
 | quicr-mac (Swift,C++) | Cisco | 18 | client | |
@@ -153,6 +154,7 @@ existing detailed specifications with protocol references.
 - [qdroid](https://github.com/Quicr/qdroid) - Cisco (Kotlin , C++)
 - [quicr-mac](https://github.com/Quicr/quicr-mac) - Cisco (swift, C++)
 - [moqlivemock](https://github.com/Eyevinn/moqlivemock) - Eyevinn (Go)
+- [xRelay](https://github.com/antgroup/xRelay) - Ant Group (C++)
 
 ### Inspiration
 
