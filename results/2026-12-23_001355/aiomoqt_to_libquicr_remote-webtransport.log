@@ -1,0 +1,789 @@
+Running tests against https://us-west-2.relay.quicr.org:33437/relay...
+  Client: ghcr.io/gmarzot/aiomoqt:interop
+docker run --rm --init \
+	 \
+	--network host \
+	-e RELAY_URL=https://us-west-2.relay.quicr.org:33437/relay \
+	 \
+	 \
+	-e TLS_DISABLE_VERIFY=1 \
+	ghcr.io/gmarzot/aiomoqt:interop
+2026-12-23 00:14:20.332 ERROR: MOQT: closing: 0x817b3dd to 35.95.73.240:33437, before MoQT setup; reason: WT-Protocol None not in offer ['moqt-22']
+2026-12-23 00:14:21.366 ERROR: MOQT: closing: 0x817b3dd to 35.95.73.240:33437, before MoQT setup; reason: WT-Protocol None not in offer ['moqt-20']
+TAP version 14
+# date: 2026-12-23T00:14:19Z
+# target: https://us-west-2.relay.quicr.org:33437/relay
+# version: aiomoqt/0.15.0rc7
+# note: preference probe pinned draft-18
+1..37
+ok 1 - setup-only
+  ---
+  duration_ms: 1425
+  implementation_version: "0.15.0rc7"
+  sessions:
+    client:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "aa6c2f236ec053e0"
+  message: "SERVER_SETUP received with compatible version"
+  ...
+  [PASS] setup-only: SERVER_SETUP received with compatible version
+  [PASS] announce-only: PUBLISH_NAMESPACE_OK received
+ok 2 - announce-only
+  ---
+  duration_ms: 1447
+  implementation_version: "0.15.0rc7"
+  sessions:
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "5403389edad193bc"
+  message: "PUBLISH_NAMESPACE_OK received"
+  ...
+ok 3 - publish-namespace-done
+  ---
+  duration_ms: 1591
+  implementation_version: "0.15.0rc7"
+  sessions:
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "5538fc54932d58fd"
+  message: "PUBLISH_NAMESPACE_OK received, announce stream reset"
+  ...
+  [PASS] publish-namespace-done: PUBLISH_NAMESPACE_OK received, announce stream reset
+  [FAIL] subscribe-error: Unexpected SUBSCRIBE_OK for non-existent track
+not ok 4 - subscribe-error
+  ---
+  duration_ms: 413
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "197491ffbf19406f"
+  message: "Unexpected SUBSCRIBE_OK for non-existent track"
+  expected: "error response"
+  received: "SUBSCRIBE_OK"
+  ...
+not ok 5 - rendezvous-timeout
+  ---
+  duration_ms: 1473
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "671552d38204ecec"
+  message: "SUBSCRIBE_OK for a track nobody publishes"
+  expected: "REQUEST_ERROR TIMEOUT"
+  ...
+  [FAIL] rendezvous-timeout: SUBSCRIBE_OK for a track nobody publishes
+  [PASS] announce-subscribe: SUBSCRIBE_OK received — relay routed subscription
+ok 6 - announce-subscribe
+  ---
+  duration_ms: 2756
+  implementation_version: "0.15.0rc7"
+  sessions:
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "95fd021798a8cdcf"
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "ddcc357adc956382"
+  message: "SUBSCRIBE_OK received — relay routed subscription"
+  ...
+ok 7 - subscribe-before-announce
+  ---
+  duration_ms: 3332
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "81bf10a63e925e9c"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "5c38eaf7571eb407"
+  message: "SUBSCRIBE_OK received after delayed announce (relay buffered)"
+  ...
+  [PASS] subscribe-before-announce: SUBSCRIBE_OK received after delayed announce (relay buffered)
+  [FAIL] data-subgroup-basic: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); 15 objects received; Stream Count upstream 3, downstream 3
+not ok 8 - data-subgroup-basic
+  ---
+  duration_ms: 2952
+  implementation_version: "0.15.0rc7"
+  test_spec_revision: 2
+  sessions:
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "17717870ee795777"
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "5efbce7e6e30c3bf"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); 15 objects received; Stream Count upstream 3, downstream 3"
+  ...
+ok 9 - subscribe-namespace-lifecycle
+  ---
+  duration_ms: 2904
+  implementation_version: "0.15.0rc7"
+  test_spec_revision: 1
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "71be3922f140e7e7"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "f851e73a738de906"
+  message: "NAMESPACE then NAMESPACE_DONE received"
+  ...
+  [PASS] subscribe-namespace-lifecycle: NAMESPACE then NAMESPACE_DONE received
+  Discovered: moq-test/125b/interop/namespace-discovery/track-125b
+ok 10 - namespace-discovery
+  ---
+  duration_ms: 2841
+  implementation_version: "0.15.0rc7"
+  sessions:
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "db503954f50dcd84"
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "26005e79feed7a76"
+  message: "discovered 'track-125b'"
+  expected: "PUBLISH announcing 'track-125b'"
+  received: "track-125b"
+  ...
+  [PASS] namespace-discovery: discovered 'track-125b'
+ok 11 - publish-track-only
+  ---
+  duration_ms: 1651
+  implementation_version: "0.15.0rc7"
+  sessions:
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "231cbfd232064876"
+  message: "PUBLISH_OK received, PUBLISH_DONE sent"
+  ...
+  [PASS] publish-track-only: PUBLISH_OK received, PUBLISH_DONE sent
+ok 12 - publish-track-subscribe
+  ---
+  duration_ms: 2861
+  implementation_version: "0.15.0rc7"
+  sessions:
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "e3091e4a7fed8910"
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "06c3b07fb7755ea4"
+  message: "5 objects received from the published track"
+  expected: "5 objects"
+  received: "5 objects"
+  ...
+  [PASS] publish-track-subscribe: 5 objects received from the published track
+not ok 13 - publish-namespace-done-track
+  ---
+  duration_ms: 3053
+  implementation_version: "0.15.0rc7"
+  sessions:
+    observer:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "fd54761f068d8396"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "9c1384d1241ff90b"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 1/1, Stream Count 1/1; observer saw NAMESPACE, PUBLISH_DONE, NAMESPACE_DONE"
+  expected: "NAMESPACE, PUBLISH_DONE, NAMESPACE_DONE"
+  received: "NAMESPACE, PUBLISH_DONE, NAMESPACE_DONE"
+  ...
+  [FAIL] publish-namespace-done-track: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 1/1, Stream Count 1/1; observer saw NAMESPACE, PUBLISH_DONE, NAMESPACE_DONE
+ok 14 - subscribe-cancel-live
+  ---
+  duration_ms: 3815
+  implementation_version: "0.15.0rc7"
+  sessions:
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "1146fc97131ef0f7"
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "27d20a4b7bd15f43"
+  message: "2 objects before the cancel, 0 after it, 5 in flight within 189 ms"
+  ...
+  [PASS] subscribe-cancel-live: 2 objects before the cancel, 0 after it, 5 in flight within 189 ms
+  [PASS] publish-namespace-multi-publisher-retention: shared retained after publisher_2 withdrew; both late subscribers saw it, and all three saw its NAMESPACE_DONE when publisher_1 withdrew
+ok 15 - publish-namespace-multi-publisher-retention
+  ---
+  duration_ms: 3037
+  implementation_version: "0.15.0rc7"
+  test_spec_revision: 1
+  sessions:
+    observer:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "3f62c959cebc3de3"
+    publisher_1:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "c363ecafc19ea4db"
+    publisher_2:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "846526554e30a6bb"
+    subscriber_1:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "e6d62abd33a2fd18"
+    subscriber_2:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "10146171fc179033"
+  message: "shared retained after publisher_2 withdrew; both late subscribers saw it, and all three saw its NAMESPACE_DONE when publisher_1 withdrew"
+  ...
+
+  Sent: 85 objects, 17 groups, 50/s, 30Kbps (1.7s)
+ok 16 - fetch
+  ---
+  duration_ms: 4324
+  implementation_version: "0.15.0rc7"
+  sessions:
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "c07f0090adada9f4"
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "2d2d01bb8a41aa3e"
+    fetcher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "9792be822d781086"
+  message: "5 objects of group 1 received by the FETCH"
+  ...
+  [PASS] fetch: 5 objects of group 1 received by the FETCH
+  [PASS] fetch-descending: 10 objects of groups 1-2 received by the FETCH in descending order
+
+  Sent: 92 objects, 19 groups, 50/s, 31Kbps (1.8s)
+ok 17 - fetch-descending
+  ---
+  duration_ms: 4501
+  implementation_version: "0.15.0rc7"
+  sessions:
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "167f15c8d05f7c22"
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "98eb10b6d56a828a"
+    fetcher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "65a10a96006164c8"
+  message: "10 objects of groups 1-2 received by the FETCH in descending order"
+  ...
+
+  Sent: 90 objects, 18 groups, 50/s, 31Kbps (1.8s)
+not ok 18 - fetch-error-recovery
+  ---
+  duration_ms: 4383
+  implementation_version: "0.15.0rc7"
+  sessions:
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "86c879d8131ccb4e"
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "58a82edd9691316f"
+    fetcher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "0d410e2d9ffcd68e"
+  message: "FETCH past the Largest Object answered REQUEST_ERROR code=0x0"
+  expected: "REQUEST_ERROR INVALID_RANGE"
+  received: "REQUEST_ERROR code=0x0"
+  ...
+  [FAIL] fetch-error-recovery: FETCH past the Largest Object answered REQUEST_ERROR code=0x0
+
+  Sent: 87 objects, 18 groups, 50/s, 30Kbps (1.7s)
+ok 19 - join
+  ---
+  duration_ms: 4390
+  implementation_version: "0.15.0rc7"
+  sessions:
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "a7803c6ab3d59ab6"
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "17ff9db8a52fa86d"
+    joiner:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "6e4eb5feb97ba3ee"
+  message: "9 objects received by the joining FETCH"
+  ...
+  [PASS] join: 9 objects received by the joining FETCH
+  [FAIL] moq-test-subgroup-per-group-eog: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 15/15, End of Group 3/3, Stream Count 3/3
+not ok 20 - moq-test-subgroup-per-group-eog
+  ---
+  duration_ms: 1687
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "b9122f8bc66eda15"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "afadfa40a2a306b4"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 15/15, End of Group 3/3, Stream Count 3/3"
+  ...
+not ok 21 - moq-test-subgroup-per-group-no-eog
+  ---
+  duration_ms: 1990
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "d17aab8fbc9a01c5"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "98e83156c6f5b7a7"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 18/18, End of Group 0/0, Stream Count 3/3"
+  ...
+  [FAIL] moq-test-subgroup-per-group-no-eog: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 18/18, End of Group 0/0, Stream Count 3/3
+not ok 22 - moq-test-subgroup-per-group-nonzero-start
+  ---
+  duration_ms: 1744
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "eb52391cf50e2052"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "fb3d365f7d5e4788"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 6/6, End of Group 3/3, Stream Count 3/3"
+  ...
+  [FAIL] moq-test-subgroup-per-group-nonzero-start: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 6/6, End of Group 3/3, Stream Count 3/3
+not ok 23 - moq-test-subgroup-per-object
+  ---
+  duration_ms: 1726
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "f963a249e080699a"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "d6354c853e36acf3"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 8/8, End of Group 0/0, Stream Count 8/8"
+  ...
+  [FAIL] moq-test-subgroup-per-object: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 8/8, End of Group 0/0, Stream Count 8/8
+not ok 24 - moq-test-subgroup-per-object-sparse-ids
+  ---
+  duration_ms: 1814
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "d14328baa8cfbe89"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "425abc3db37dab66"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 3/3, End of Group 0/0, Stream Count 3/3"
+  ...
+  [FAIL] moq-test-subgroup-per-object-sparse-ids: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 3/3, End of Group 0/0, Stream Count 3/3
+  [FAIL] moq-test-two-subgroups-eog: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 18/18, End of Group 3/3, Stream Count 6/6
+not ok 25 - moq-test-two-subgroups-eog
+  ---
+  duration_ms: 1862
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "d5616c11fcd3e0f4"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "4cbeb9f2f8ce0f67"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 18/18, End of Group 3/3, Stream Count 6/6"
+  ...
+not ok 26 - moq-test-two-subgroups-no-eog
+  ---
+  duration_ms: 1749
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "9c2d46c2d81d016c"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "94df18a25cb5ce2f"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 21/21, End of Group 0/0, Stream Count 6/6"
+  ...
+  [FAIL] moq-test-two-subgroups-no-eog: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 21/21, End of Group 0/0, Stream Count 6/6
+  [FAIL] moq-test-datagram: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 15/15, End of Group 0/0, Stream Count 0/0
+not ok 27 - moq-test-datagram
+  ---
+  duration_ms: 2421
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "70cc46c49ac07aff"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "b21333b2db3612f3"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 15/15, End of Group 0/0, Stream Count 0/0"
+  ...
+  [FAIL] moq-test-datagram-nonzero-start: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 9/9, End of Group 0/0, Stream Count 0/0
+not ok 28 - moq-test-datagram-nonzero-start
+  ---
+  duration_ms: 2146
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "69f59380807f285a"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "637eb23007068c89"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 9/9, End of Group 0/0, Stream Count 0/0"
+  ...
+not ok 29 - moq-test-datagram-sparse-ids
+  ---
+  duration_ms: 2138
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "beca26d87b3ea6d0"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "20fdc9cfead74cb7"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 9/9, End of Group 0/0, Stream Count 0/0"
+  ...
+  [FAIL] moq-test-datagram-sparse-ids: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 9/9, End of Group 0/0, Stream Count 0/0
+  [FAIL] moq-test-datagram-eog: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 15/15, End of Group 3/3, Stream Count 0/0
+not ok 30 - moq-test-datagram-eog
+  ---
+  duration_ms: 2322
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "5ee7d8306acaac83"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "7ff9d0b6527a4b94"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 15/15, End of Group 3/3, Stream Count 0/0"
+  ...
+  [FAIL] moq-test-extensions: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 15/15, End of Group 3/3, Stream Count 3/3
+not ok 31 - moq-test-extensions
+  ---
+  duration_ms: 1737
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "074c41d7ab980c75"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "a29d4145c328d84a"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 15/15, End of Group 3/3, Stream Count 3/3"
+  ...
+  [FAIL] moq-test-extensions-integer-only: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 15/15, End of Group 3/3, Stream Count 3/3
+not ok 32 - moq-test-extensions-integer-only
+  ---
+  duration_ms: 1747
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "0e988b78f22b1c31"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "e7c18ce28e80bef9"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 15/15, End of Group 3/3, Stream Count 3/3"
+  ...
+not ok 33 - moq-test-extensions-variable-only
+  ---
+  duration_ms: 1937
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "4b777102ac160104"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "0776c2c5a34cd664"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 15/15, End of Group 3/3, Stream Count 3/3"
+  ...
+  [FAIL] moq-test-extensions-variable-only: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 15/15, End of Group 3/3, Stream Count 3/3
+  [FAIL] moq-test-object-fragmentation: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 1/1, End of Group 0/0, Stream Count 1/1
+not ok 34 - moq-test-object-fragmentation
+  ---
+  duration_ms: 1691
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "f7580b0dd1bdd570"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "3ec989107e5a2eaa"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 1/1, End of Group 0/0, Stream Count 1/1"
+  ...
+  [FAIL] moq-test-object-large-id: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 6/6, End of Group 0/0, Stream Count 2/2
+not ok 35 - moq-test-object-large-id
+  ---
+  duration_ms: 1724
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "70fa5f70962c0211"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "c3f2dae623f8f8c0"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 6/6, End of Group 0/0, Stream Count 2/2"
+  ...
+not ok 36 - moq-test-increments
+  ---
+  duration_ms: 1698
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "078be03b6d761b56"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "cb399ac1ece70005"
+  message: "downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 9/9, End of Group 0/0, Stream Count 3/3"
+  ...
+  [FAIL] moq-test-increments: downstream PUBLISH_DONE status 3, expected TRACK_ENDED (1 problem(s)); objects 9/9, End of Group 0/0, Stream Count 3/3
+  [FAIL] moq-test-forward-zero: 6 object(s) delivered with Forward State 0 (1 problem(s)); 6 objects with Forward State 0; Stream Count 2; relay took the PUBLISH at Forward State 1
+not ok 37 - moq-test-forward-zero
+  ---
+  duration_ms: 1987
+  implementation_version: "0.15.0rc7"
+  sessions:
+    subscriber:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "4ad70e9d7f374fd7"
+    publisher:
+      transport: "webtransport-h3"
+      moqt_version: "moqt-18"
+      alpn: "h3"
+      webtransport_protocol: "moqt-18"
+      quic_initial_destination_connection_id: "351da3f148bd9ce9"
+  message: "6 object(s) delivered with Forward State 0 (1 problem(s)); 6 objects with Forward State 0; Stream Count 2; relay took the PUBLISH at Forward State 1"
+  ...
+# ended: 2026-12-23T00:15:51Z
+make: *** [Makefile:122: test-external] Error 1
