@@ -1,0 +1,130 @@
+Running tests against https://lminiero.it:9000...
+  Client: ghcr.io/englishm/moq-interop-runner-stitcher-moq-media-client:latest
+docker run --rm --init \
+	 \
+	--network host \
+	-e RELAY_URL=https://lminiero.it:9000 \
+	 \
+	 \
+	-e TLS_DISABLE_VERIFY=false \
+	ghcr.io/englishm/moq-interop-runner-stitcher-moq-media-client:latest
+TAP version 14
+# stitcher-moq-media-client v0.1.1 (moq-net 0.3.24 via moq-tokio 0.19.38)
+# Relay: https://lminiero.it:9000
+# Offered: moq-transport-22, moq-transport-21, moq-transport-20, moq-transport-19, moq-transport-18
+# Fixture: cmsf 10000 ms, 1000 ms groups: audio 10 groups/47 objects/470 frames, video 10 groups/50 objects/300 frames
+1..2
+# Subtest: cmsf-live-join
+    1..5
+    ok 1 - catalog (received in 338 ms, equal to the expected catalog)
+    ok 2 - byte-identical (9 objects match the manifest)
+    not ok 3 - ordering (audio: group 9 not delivered completely; video: no object received; delivery did not complete before the deadline)
+    not ok 4 - decode (video: nothing to decode)
+    not ok 5 - live (media stopped 1415 ms after the first object (expected at least 3000 ms))
+not ok 1 - cmsf-live-join
+  ---
+  duration_ms: 21075
+  implementation_version: "0.1.1"
+  test_spec_revision: 2
+  media_format: "cmsf"
+  sessions:
+    publisher:
+      moqt_version: "moqt-22"
+      transport: "webtransport-h3"
+      alpn: "moqt-22"
+    subscriber:
+      moqt_version: "moqt-22"
+      transport: "webtransport-h3"
+      alpn: "moqt-22"
+  run_id: "83e494d5df6011d852e53c260e0b046e"
+  namespace: "moq-test/cmsf-live-join/83e494d5df6011d852e53c260e0b046e"
+  join_offset_ms: 2163
+  catalog_ms: 338
+  groups_received: 2
+  objects_received: 9
+  bytes_received: 32118
+  first_group: 2
+  last_group: 3
+  tracks:
+    audio:
+      groups: 2
+      objects: 9
+      bytes: 32118
+      first_group: 2
+      first_object: 0
+      last_group: 3
+      complete_groups: 2
+      decoded_frames: 90
+      expected_frames: 90
+    video:
+      groups: 0
+      objects: 0
+      bytes: 0
+      complete_groups: 0
+      expected_frames: 0
+  media_span_ms: 1415
+  message: "ordering: audio: group 9 not delivered completely; video: no object received; delivery did not complete before the deadline"
+  ...
+# Subtest: cmsf-late-join-idle-catalog
+    1..4
+    ok 1 - catalog (equal to the expected catalog for subscriber_1 386 ms, subscriber_2 233 ms, subscriber_3 211 ms after 70000 ms idle)
+    ok 2 - byte-identical (9 objects match the manifest)
+    not ok 3 - ordering (audio: group 1 ended at object 0, before the manifest's last (4); video: group 0 ended at object 2, before the manifest's last (4); delivery did not complete before the deadline)
+    not ok 4 - decode (video: nothing to decode)
+not ok 2 - cmsf-late-join-idle-catalog
+  ---
+  duration_ms: 96048
+  implementation_version: "0.1.1"
+  test_spec_revision: 2
+  media_format: "cmsf"
+  sessions:
+    publisher:
+      moqt_version: "moqt-22"
+      transport: "webtransport-h3"
+      alpn: "moqt-22"
+    subscriber_1:
+      moqt_version: "moqt-22"
+      transport: "webtransport-h3"
+      alpn: "moqt-22"
+    subscriber_2:
+      moqt_version: "moqt-22"
+      transport: "webtransport-h3"
+      alpn: "moqt-22"
+    subscriber_3:
+      moqt_version: "moqt-22"
+      transport: "webtransport-h3"
+      alpn: "moqt-22"
+  run_id: "7933a0fbe454d3f6aec232002223ffd1"
+  namespace: "moq-test/cmsf-late-join-idle-catalog/7933a0fbe454d3f6aec232002223ffd1"
+  idle_ms: 70000
+  catalog_ms_subscriber_1: 386
+  catalog_ms_subscriber_2: 233
+  catalog_ms_subscriber_3: 211
+  groups_received: 3
+  objects_received: 9
+  bytes_received: 147595
+  first_group: 0
+  last_group: 1
+  tracks:
+    audio:
+      groups: 2
+      objects: 6
+      bytes: 21364
+      first_group: 0
+      first_object: 0
+      last_group: 1
+      complete_groups: 1
+      decoded_frames: 50
+      expected_frames: 50
+    video:
+      groups: 1
+      objects: 3
+      bytes: 126231
+      first_group: 0
+      first_object: 0
+      last_group: 0
+      complete_groups: 0
+      expected_frames: 0
+  message: "ordering: audio: group 1 ended at object 0, before the manifest's last (4); video: group 0 ended at object 2, before the manifest's last (4); delivery did not complete before the deadline"
+  ...
+make: *** [Makefile:122: test-external] Error 1
