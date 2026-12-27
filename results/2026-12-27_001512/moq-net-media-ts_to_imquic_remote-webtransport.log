@@ -1,0 +1,89 @@
+Running tests against https://lminiero.it:9000...
+  Client: ghcr.io/englishm/moq-interop-runner-moq-net-media-ts-client:latest
+docker run --rm --init \
+	 \
+	--network host \
+	-e RELAY_URL=https://lminiero.it:9000 \
+	 \
+	 \
+	-e TLS_DISABLE_VERIFY=false \
+	ghcr.io/englishm/moq-interop-runner-moq-net-media-ts-client:latest
+TAP version 14
+# moq-net-media-ts-client v0.1.0 (moq-net 0.3.15 via moq-tokio 0.19.28)
+# Relay: https://lminiero.it:9000
+# Offered: moq-transport-22, moq-transport-21, moq-transport-20, moq-transport-19, moq-transport-18
+# Fixture: mpeg-ts 20015 ms, 2000000 b/s, 26616 packets (2771 null); moq-dev-m2ts 20 groups, 1019 objects
+1..2
+not ok 1 - ts-carriage-integrity
+  ---
+  duration_ms: 6601
+  implementation_version: "0.1.0"
+  test_spec_revision: 1
+  media_format: "mpeg-ts"
+  ts_packaging: "moq-dev-m2ts"
+  sessions:
+    publisher:
+      moqt_version: "moqt-22"
+      transport: "webtransport-h3"
+      alpn: "moqt-22"
+    subscriber:
+      moqt_version: "moqt-22"
+      transport: "webtransport-h3"
+      alpn: "moqt-22"
+  run_id: "b219253c12947420a64bf7f9f3c84320"
+  namespace: "moq-test/ts-carriage-integrity/b219253c12947420a64bf7f9f3c84320"
+  message: "no catalog object arrived within 5000 ms of the SUBSCRIBE (and no REQUEST_ERROR)"
+  ...
+# Subtest: ts-late-subscriber
+    1..10
+    ok 1 - catalog (equal to the published catalog, 65 bytes)
+    not ok 2 - byte-identical (ends at fixture packet 12526, before the fixture's end)
+    ok 3 - ordering (20 objects in groups 9-9, in order)
+    not ok 4 - decode (ffprobe: [aac @ 0x55a37064cf00] decode_band_types: Input buffer exhausted before END element found)
+    ok 5 - packet-alignment (530 packets)
+    ok 6 - transport-errors (0 packets with transport_error_indicator set)
+    not ok 7 - continuity (1 TSDuck continuity reports)
+    ok 8 - psi-unchanged (PAT and 1 PMT(s) as in the fixture)
+    ok 9 - group-starts (1 groups, each at a random access point)
+    ok 10 - join-point (lowest group 9, with group 8 open at the SUBSCRIBE, 10 at SUBSCRIBE_OK)
+not ok 2 - ts-late-subscriber
+  ---
+  duration_ms: 31847
+  implementation_version: "0.1.0"
+  test_spec_revision: 1
+  media_format: "mpeg-ts"
+  ts_packaging: "moq-dev-m2ts"
+  sessions:
+    publisher:
+      moqt_version: "moqt-22"
+      transport: "webtransport-h3"
+      alpn: "moqt-22"
+    subscriber:
+      moqt_version: "moqt-22"
+      transport: "webtransport-h3"
+      alpn: "moqt-22"
+  run_id: "24d19bedaea6eeb150f129ba7a959a01"
+  namespace: "moq-test/ts-late-subscriber/24d19bedaea6eeb150f129ba7a959a01"
+  catalog_ms: 322
+  join_offset_ms: 8501
+  join_group: 8
+  join_group_ok: 10
+  track_end: "not ended by the deadline"
+  ts_packets_received: 530
+  ts_null_packets_received: 34
+  first_mismatch:
+    packet: 530
+    expected: "PID 0x0100 CC 8"
+  groups_received: 1
+  objects_received: 20
+  bytes_received: 99640
+  first_group: 9
+  last_group: 9
+  ts_first_object: 0
+  ts_decode_start_packet: 0
+  ts_decoded_frames: "video 10, audio 20"
+  ts_expected_frames: "video 275, audio 523"
+  ts_continuity_first: "* new TSDuck version 3.46-5001 is available (yours is 3.45-4798), use 'tsversion --upgrade' or see https://tsduck.io/"
+  message: "byte-identical: ends at fixture packet 12526, before the fixture's end"
+  ...
+make: *** [Makefile:122: test-external] Error 1
