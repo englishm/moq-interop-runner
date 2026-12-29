@@ -1,0 +1,68 @@
+Running tests against https://cdn.moq.dev/anon...
+  Client: ghcr.io/facebookexperimental/moxygen-interop-client:latest-amd64
+docker run --rm --init \
+	 \
+	--network host \
+	-e RELAY_URL=https://cdn.moq.dev/anon \
+	 \
+	 \
+	-e TLS_DISABLE_VERIFY=false \
+	ghcr.io/facebookexperimental/moxygen-interop-client:latest-amd64
+TAP version 14
+# moxygen interop test client
+# Relay: https://cdn.moq.dev/anon
+# Transport: WebTransport
+# Offered ALPNs: moqt-18, moqt-16, moqt-22 (from default)
+1..7
+ok 1 - setup-only
+  ---
+  duration_ms: 29
+  negotiated_version: draft-18
+  info: SETUP exchange completed successfully
+  ...
+E20261229 00:23:24.831624     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=0ea765208400be92, local=10.1.0.120:48407, 172.239.145.119:443=upstream, drain=done
+E1229 00:23:24.849858     7 MoQRelaySession.cpp:1014] PublishNamespaceDone for unknown publishNamespace, sess=0x561c0372d3e0
+ok 2 - announce-only
+  ---
+  duration_ms: 20
+  negotiated_version: draft-18
+  info: PUBLISH_NAMESPACE completed successfully
+  ...
+E20261229 00:23:24.851910     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=6e7e7ce1595673ea, local=10.1.0.120:37392, 172.239.145.181:443=upstream, drain=done
+ok 3 - subscribe-error
+  ---
+  duration_ms: 19
+  negotiated_version: draft-18
+  info: Subscribe correctly returned error: unroutable
+  ...
+E20261229 00:23:24.870831     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=45b7a7521c907aab, local=10.1.0.120:54742, 172.239.145.119:443=upstream, drain=done
+ok 4 - announce-subscribe
+  ---
+  duration_ms: 41
+  negotiated_version: draft-18
+  info: Publisher announced, subscriber subscribed successfully
+  ...
+ok 5 - publish-namespace-done
+  ---
+  duration_ms: 18
+  negotiated_version: draft-18
+  info: PUBLISH_NAMESPACE_OK received, PUBLISH_NAMESPACE_DONE sent
+  ...
+E20261229 00:23:24.930063     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=6732be4ff4e684c0, local=10.1.0.120:47133, 172.239.145.119:443=upstream, drain=done
+ok 6 - publish-namespace-multi-publisher-retention
+  ---
+  duration_ms: 1696
+  negotiated_version: draft-18
+  info: Retained namespace and withdrawal reached both subscribers
+  ...
+E20261229 00:23:26.627223     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=183ade8ca37bd333, local=10.1.0.120:56663, 172.239.145.181:443=upstream, drain=done
+E20261229 00:23:26.627336     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=f2ae1dbeff820ebf, local=10.1.0.120:48781, 172.239.145.181:443=upstream, drain=done
+E20261229 00:23:26.627414     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=6dda3b684bb4a84b, local=10.1.0.120:35890, 172.239.145.181:443=upstream, drain=done
+ok 7 - subscribe-before-announce
+  ---
+  duration_ms: 544
+  negotiated_version: draft-18
+  info: Subscribe returned error (relay doesn't buffer pending subscriptions): unroutable
+  ...
+E20261229 00:23:27.171864     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=5d721e02f6c263ab, local=10.1.0.120:56394, 172.239.145.119:443=upstream, drain=done
+E20261229 00:23:27.172267     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=2e33b1facd3c77b5, local=10.1.0.120:49538, 172.239.145.181:443=upstream, drain=done
