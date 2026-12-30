@@ -1,0 +1,645 @@
+Running tests against moqt://lminiero.it:9000...
+  Client: ghcr.io/gmarzot/aiomoqt:interop
+docker run --rm --init \
+	 \
+	--network host \
+	-e RELAY_URL=moqt://lminiero.it:9000 \
+	 \
+	 \
+	-e TLS_DISABLE_VERIFY=false \
+	ghcr.io/gmarzot/aiomoqt:interop
+TAP version 14
+# date: 2026-12-30T00:22:37Z
+# target: moqt://lminiero.it:9000
+# version: aiomoqt/0.15.0rc8
+# note: preference probe pinned draft-22
+1..37
+ok 1 - setup-only
+  ---
+  duration_ms: 870
+  implementation_version: "0.15.0rc8"
+  sessions:
+    client:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "56959093e802ce1a"
+  message: "SERVER_SETUP received with compatible version"
+  ...
+  [PASS] setup-only: SERVER_SETUP received with compatible version
+  [PASS] announce-only: PUBLISH_NAMESPACE_OK received
+ok 2 - announce-only
+  ---
+  duration_ms: 827
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "1a367f5b1e9c1480"
+  message: "PUBLISH_NAMESPACE_OK received"
+  ...
+  [PASS] publish-namespace-done: PUBLISH_NAMESPACE_OK received, announce stream reset
+ok 3 - publish-namespace-done
+  ---
+  duration_ms: 1297
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "30d6a29c7dff72ad"
+  message: "PUBLISH_NAMESPACE_OK received, announce stream reset"
+  ...
+  [PASS] subscribe-error: Error received (expected): code=16
+ok 4 - subscribe-error
+  ---
+  duration_ms: 933
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "1813593fff6bb184"
+  message: "Error received (expected): code=16"
+  expected: "SUBSCRIBE_ERROR code=TRACK_DOES_NOT_EXIST"
+  ...
+ok 5 - rendezvous-timeout
+  ---
+  duration_ms: 1069
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "859f591555a8a315"
+  message: "REQUEST_ERROR TIMEOUT received"
+  expected: "REQUEST_ERROR TIMEOUT"
+  ...
+  [PASS] rendezvous-timeout: REQUEST_ERROR TIMEOUT received
+ok 6 - announce-subscribe
+  ---
+  duration_ms: 3026
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "27737f1c40c94c62"
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "61f9d8148cb2bb38"
+  message: "SUBSCRIBE_OK received — relay routed subscription"
+  ...
+  [PASS] announce-subscribe: SUBSCRIBE_OK received — relay routed subscription
+ok 7 - subscribe-before-announce
+  ---
+  duration_ms: 1938
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "d68f3b9344b02c20"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "250ae46c88118685"
+  message: "Error received (valid: relay didn't buffer): code=16"
+  ...
+  [PASS] subscribe-before-announce: Error received (valid: relay didn't buffer): code=16
+ok 8 - data-subgroup-basic
+  ---
+  duration_ms: 2377
+  implementation_version: "0.15.0rc8"
+  test_spec_revision: 2
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "19295f6b25119921"
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "48121765af692eeb"
+  message: "15 objects received; Stream Count upstream 3, downstream 3"
+  ...
+  [PASS] data-subgroup-basic: 15 objects received; Stream Count upstream 3, downstream 3
+ok 9 - subscribe-namespace-lifecycle
+  ---
+  duration_ms: 3481
+  implementation_version: "0.15.0rc8"
+  test_spec_revision: 1
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "ae3d8035cabbc06e"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "37a6b343d665c498"
+  message: "NAMESPACE then NAMESPACE_DONE received"
+  ...
+  [PASS] subscribe-namespace-lifecycle: NAMESPACE then NAMESPACE_DONE received
+2026-12-30 00:22:57.130 WARNING: MOQT: server closed: 0x303 from 212.227.213.68:9000; reason: Unexpected Message
+not ok 10 - namespace-discovery
+  ---
+  duration_ms: 9328
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "b549b5795c77ef94"
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "8129f7480f8d9c5e"
+  message: "Failed: TimeoutError: no PUBLISH for 'track-4ecd'; offered: track.2d4ecd"
+  expected: "PUBLISH announcing 'track-4ecd'"
+  received: "TimeoutError: no PUBLISH for 'track-4ecd'; offered: track.2d4ecd"
+  ...
+  [FAIL] namespace-discovery: Failed: TimeoutError: no PUBLISH for 'track-4ecd'; offered: track.2d4ecd
+ok 11 - publish-track-only
+  ---
+  duration_ms: 1182
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "44e38b6eed4cfaac"
+  message: "PUBLISH_OK received, PUBLISH_DONE sent"
+  ...
+  [PASS] publish-track-only: PUBLISH_OK received, PUBLISH_DONE sent
+2026-12-30 00:23:07.327 WARNING: MOQT: server closed: 0x303 from 212.227.213.68:9000; reason: Unexpected Message
+not ok 12 - publish-track-subscribe
+  ---
+  duration_ms: 11643
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "c828c0ed9a19aacd"
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "f6ec37848f31f249"
+  message: "1 of 5 objects within 10s"
+  expected: "5 objects"
+  received: "1 objects"
+  ...
+  [FAIL] publish-track-subscribe: 1 of 5 objects within 10s
+  [PASS] publish-namespace-done-track: objects 1/1, Stream Count 1/1; observer saw NAMESPACE, PUBLISH_DONE, NAMESPACE_DONE
+ok 13 - publish-namespace-done-track
+  ---
+  duration_ms: 2503
+  implementation_version: "0.15.0rc8"
+  sessions:
+    observer:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "c21485f41d98811c"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "ae509a37b30309c1"
+  message: "objects 1/1, Stream Count 1/1; observer saw NAMESPACE, PUBLISH_DONE, NAMESPACE_DONE"
+  ...
+ok 14 - subscribe-cancel-live
+  ---
+  duration_ms: 4753
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "211ad844c4104c92"
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "7ed9ea486f104236"
+  message: "2 objects before the cancel, 0 after it, 34 in flight within 248 ms"
+  ...
+  [PASS] subscribe-cancel-live: 2 objects before the cancel, 0 after it, 34 in flight within 248 ms
+ok 15 - publish-namespace-multi-publisher-retention # SKIP relay keeps one publisher per namespace (d22 §7.3)
+  ---
+  duration_ms: 4696
+  implementation_version: "0.15.0rc8"
+  test_spec_revision: 1
+  sessions:
+    observer:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "e37d0a65a52a2c7c"
+    publisher_1:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "bb095c7f6d6d20b2"
+    publisher_2:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "e42b0377da475e8a"
+    subscriber_1:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "8a3159ea7b20c7b2"
+    subscriber_2:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "c4367968db93169d"
+  message: "relay refused publisher_2: code=0 Namespace already published; observer: NAMESPACE shared, NAMESPACE sync, NAMESPACE_DONE sync, NAMESPACE_DONE shared; subscriber_1: NAMESPACE shared, NAMESPACE_DONE shared; subscriber_2: NAMESPACE shared, NAMESPACE_DONE shared"
+  ...
+  [PASS] publish-namespace-multi-publisher-retention: relay refused publisher_2: code=0 Namespace already published; observer: NAMESPACE shared, NAMESPACE sync, NAMESPACE_DONE sync, NAMESPACE_DONE shared; subscriber_1: NAMESPACE shared, NAMESPACE_DONE shared; subscriber_2: NAMESPACE shared, NAMESPACE_DONE shared
+
+  Interval  Grps    GrpRate   Objs      ObjRate   Bitrate   
+  ──────────────────────────────────────────────────────────
+  0-5s      51      10/s      251       50/s      31Kbps    
+  5-10s     101     10/s      501       50/s      30Kbps    
+
+  Sent: 537 objects, 108 groups, 50/s, 30Kbps (10.7s)
+not ok 16 - fetch
+  ---
+  duration_ms: 12642
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "7161ea6c32ae68ea"
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "cf13b5f04bca6832"
+    fetcher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "ac6f4bccd020d6ce"
+  message: "unexpected object 1.5 (1 problem(s)); 6 objects of group 1 received by the FETCH"
+  expected: "5 objects of group 1"
+  received: "6 objects"
+  ...
+  [FAIL] fetch: unexpected object 1.5 (1 problem(s)); 6 objects of group 1 received by the FETCH
+
+  Interval  Grps    GrpRate   Objs      ObjRate   Bitrate   
+  ──────────────────────────────────────────────────────────
+  0-5s      51      10/s      251       50/s      31Kbps    
+
+  Sent: 350 objects, 71 groups, 50/s, 30Kbps (7.0s)
+not ok 17 - fetch-descending
+  ---
+  duration_ms: 8828
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "bfa8e90fbd191aa1"
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "d474b9a1cc606156"
+    fetcher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "b7def54bfb13adc2"
+  message: "unexpected object 2.5 (2 problem(s)); 12 objects of groups 1-2 received by the FETCH in descending order"
+  expected: "10 objects of groups 1-2"
+  received: "12 objects"
+  ...
+  [FAIL] fetch-descending: unexpected object 2.5 (2 problem(s)); 12 objects of groups 1-2 received by the FETCH in descending order
+
+  Interval  Grps    GrpRate   Objs      ObjRate   Bitrate   
+  ──────────────────────────────────────────────────────────
+  0-5s      51      10/s      251       50/s      31Kbps    
+  5-10s     101     10/s      502       50/s      30Kbps    
+
+  Sent: 622 objects, 125 groups, 50/s, 30Kbps (12.4s)
+not ok 18 - fetch-error-recovery
+  ---
+  duration_ms: 14139
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "bb4d15cf06ce5335"
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "28e7e044ab50b00c"
+    fetcher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "11c7c11340fa8389"
+  message: "unexpected object 1.5 (1 problem(s)); 6 objects of group 1 received by the FETCH after INVALID_RANGE"
+  expected: "5 objects of group 1"
+  received: "6 objects"
+  ...
+  [FAIL] fetch-error-recovery: unexpected object 1.5 (1 problem(s)); 6 objects of group 1 received by the FETCH after INVALID_RANGE
+2026-12-30 00:24:11.875 WARNING: MOQT stream(7): FetchObject: group id past 2^64-1 (prior 32.5, delta 18446744073709551614); stream offset 399, bytes 3ffffffffffffffffffe0000800910fe0663ceece20ed64033332e302e36347c000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+2026-12-30 00:24:11.875 WARNING: MOQT: closing: PROTOCOL_VIOLATION (0x3) to 212.227.213.68:9000; reason: FetchObject: group id past 2^64-1 (prior 32.5, delta 18446744073709551614)
+  [FAIL] join: Failed: MOQTRequestError: request error: code=0 reason=session closed: PROTOCOL_VIOLATION: FetchObject: group id past 2^64-1 (prior 32.5, delta 18446744073709551614)
+
+  Interval  Grps    GrpRate   Objs      ObjRate   Bitrate   
+  ──────────────────────────────────────────────────────────
+  0-5s      51      10/s      251       50/s      31Kbps    
+
+  Sent: 456 objects, 92 groups, 50/s, 30Kbps (9.1s)
+not ok 19 - join
+  ---
+  duration_ms: 10836
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "42451b3c28c8009e"
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "8ee58d2c1fba9243"
+    joiner:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "cfa5211028862ad8"
+  message: "Failed: MOQTRequestError: request error: code=0 reason=session closed: PROTOCOL_VIOLATION: FetchObject: group id past 2^64-1 (prior 32.5, delta 18446744073709551614)"
+  expected: "SUBSCRIBE_OK, FETCH_OK and earlier objects"
+  received: "MOQTRequestError: request error: code=0 reason=session closed: PROTOCOL_VIOLATION: FetchObject: group id past 2^64-1 (prior 32.5, delta 18446744073709551614)"
+  ...
+  [FAIL] moq-test-subgroup-per-group-eog: SUBSCRIBE_OK refused: code=2 Namespace not found, and rendezvous timeout not supported
+not ok 20 - moq-test-subgroup-per-group-eog
+  ---
+  duration_ms: 1760
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "52896196ad2deda1"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "4d6676c846121eb4"
+  message: "SUBSCRIBE_OK refused: code=2 Namespace not found, and rendezvous timeout not supported"
+  ...
+not ok 21 - moq-test-subgroup-per-group-no-eog
+  ---
+  duration_ms: 2796
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "123061b55a98abe4"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "37005f77cb24eb83"
+  message: "SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported"
+  ...
+  [FAIL] moq-test-subgroup-per-group-no-eog: SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported
+  [FAIL] moq-test-subgroup-per-group-nonzero-start: SUBSCRIBE_OK refused: code=2 Namespace not found, and rendezvous timeout not supported
+not ok 22 - moq-test-subgroup-per-group-nonzero-start
+  ---
+  duration_ms: 1734
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "eb0c7c8a62355174"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "f25200409f0a0883"
+  message: "SUBSCRIBE_OK refused: code=2 Namespace not found, and rendezvous timeout not supported"
+  ...
+not ok 23 - moq-test-subgroup-per-object
+  ---
+  duration_ms: 1576
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "1502ef4863444bd3"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "d2b0c30c769ab244"
+  message: "SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported"
+  ...
+  [FAIL] moq-test-subgroup-per-object: SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported
+not ok 24 - moq-test-subgroup-per-object-sparse-ids
+  ---
+  duration_ms: 1522
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "dfc40f65789cd16f"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "9975a5aefcb7d86c"
+  message: "SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported"
+  ...
+  [FAIL] moq-test-subgroup-per-object-sparse-ids: SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported
+  [FAIL] moq-test-two-subgroups-eog: SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported
+not ok 25 - moq-test-two-subgroups-eog
+  ---
+  duration_ms: 1617
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "95488e26aed9aa7c"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "ca45c5b542af9458"
+  message: "SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported"
+  ...
+not ok 26 - moq-test-two-subgroups-no-eog
+  ---
+  duration_ms: 1739
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "0385ef5f26f54625"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "c7933ca8974ebb8a"
+  message: "SUBSCRIBE_OK refused: code=2 Namespace not found, and rendezvous timeout not supported"
+  ...
+  [FAIL] moq-test-two-subgroups-no-eog: SUBSCRIBE_OK refused: code=2 Namespace not found, and rendezvous timeout not supported
+not ok 27 - moq-test-datagram
+  ---
+  duration_ms: 1581
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "0fd233d843172be1"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "b4d0c070667bc399"
+  message: "SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported"
+  ...
+  [FAIL] moq-test-datagram: SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported
+not ok 28 - moq-test-datagram-nonzero-start
+  ---
+  duration_ms: 1744
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "8d7006399ef3d133"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "9a9117d117389b8b"
+  message: "SUBSCRIBE_OK refused: code=2 Namespace not found, and rendezvous timeout not supported"
+  ...
+  [FAIL] moq-test-datagram-nonzero-start: SUBSCRIBE_OK refused: code=2 Namespace not found, and rendezvous timeout not supported
+not ok 29 - moq-test-datagram-sparse-ids
+  ---
+  duration_ms: 1584
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "e1d641a61b53e873"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "f4ff6a48710d2d24"
+  message: "SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported"
+  ...
+  [FAIL] moq-test-datagram-sparse-ids: SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported
+not ok 30 - moq-test-datagram-eog
+  ---
+  duration_ms: 1526
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "a819254a525efa13"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "433c116b6294491b"
+  message: "SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported"
+  ...
+  [FAIL] moq-test-datagram-eog: SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported
+not ok 31 - moq-test-extensions
+  ---
+  duration_ms: 1502
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "5b6d8fe5f1c104a5"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "3b6e7a4fbe868523"
+  message: "SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported"
+  ...
+  [FAIL] moq-test-extensions: SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported
+  [FAIL] moq-test-extensions-integer-only: SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported
+not ok 32 - moq-test-extensions-integer-only
+  ---
+  duration_ms: 1482
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "e4b2bfc4b27713ba"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-22"
+      alpn: "moqt-22"
+      quic_initial_destination_connection_id: "33a51a2374106ae2"
+  message: "SUBSCRIBE refused: code=2 Namespace not found, and rendezvous timeout not supported"
+  ...
+make: *** [Makefile:122: test-external] Error 143

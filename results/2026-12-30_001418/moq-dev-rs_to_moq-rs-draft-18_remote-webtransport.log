@@ -1,0 +1,50 @@
+Running tests against https://draft-18-interop.cloudflare.mediaoverquic.com:443/moq...
+  Client: ghcr.io/englishm/moq-interop-runner-moq-dev-rs-client:latest
+docker run --rm --init \
+	 \
+	--network host \
+	-e RELAY_URL=https://draft-18-interop.cloudflare.mediaoverquic.com:443/moq \
+	 \
+	 \
+	-e TLS_DISABLE_VERIFY=false \
+	ghcr.io/englishm/moq-interop-runner-moq-dev-rs-client:latest
+TAP version 14
+# moq-dev-rs-client v0.1.0 (moq-tokio 0.22.4)
+# Relay: https://draft-18-interop.cloudflare.mediaoverquic.com:443/moq
+1..8
+ok 1 - setup-only
+  ---
+  duration_ms: 139
+  negotiated: moq-transport-18
+  ...
+not ok 2 - announce-only
+  ---
+  duration_ms: 368
+  message: "failed to connect: failed to connect to server: QUIC failed: aborted by peer: the server refused to accept a new connection; WebSocket failed: failed to connect WebSocket: http error status: 404"
+  ...
+ok 3 - publish-namespace-done
+  ---
+  duration_ms: 868
+  negotiated: moq-transport-18
+  outcome: "namespace withdrawn cleanly"
+  ...
+ok 4 - subscribe-namespace-lifecycle
+  ---
+  duration_ms: 316
+  negotiated: moq-transport-18
+  outcome: "observed NAMESPACE followed by NAMESPACE_DONE"
+  ...
+ok 5 - subscribe-error # SKIP moq-net API requires namespace discovery before SUBSCRIBE
+not ok 6 - announce-subscribe
+  ---
+  duration_ms: 2125
+  message: "timeout waiting for the test namespace announcement: deadline has elapsed"
+  ...
+ok 7 - subscribe-before-announce # SKIP moq-net API requires namespace discovery before SUBSCRIBE
+not ok 8 - data-subgroup-basic
+  ---
+  duration_ms: 5284
+  test_spec_revision: 2
+  message: "timeout waiting for the routing prefix: deadline has elapsed"
+  ...
+make: *** [Makefile:122: test-external] Error 1
