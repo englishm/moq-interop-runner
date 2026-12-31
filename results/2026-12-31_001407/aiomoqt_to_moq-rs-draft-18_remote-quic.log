@@ -1,0 +1,652 @@
+Running tests against moqt://draft-18-interop.cloudflare.mediaoverquic.com:443...
+  Client: ghcr.io/gmarzot/aiomoqt:interop
+docker run --rm --init \
+	 \
+	--network host \
+	-e RELAY_URL=moqt://draft-18-interop.cloudflare.mediaoverquic.com:443 \
+	 \
+	 \
+	-e TLS_DISABLE_VERIFY=false \
+	ghcr.io/gmarzot/aiomoqt:interop
+2026-12-31 00:14:50.921 WARNING: MOQT: server closed: CRYPTO_ERROR (0x178), before MoQT setup; reason: peer doesn't support any known protocol
+2026-12-31 00:14:51.051 WARNING: MOQT: server closed: CRYPTO_ERROR (0x178), before MoQT setup; reason: peer doesn't support any known protocol
+TAP version 14
+# date: 2026-12-31T00:14:50Z
+# target: moqt://draft-18-interop.cloudflare.mediaoverquic.com:443
+# version: aiomoqt/0.15.0rc8
+# note: preference probe pinned draft-18
+1..37
+  [PASS] setup-only: SERVER_SETUP received with compatible version
+ok 1 - setup-only
+  ---
+  duration_ms: 236
+  implementation_version: "0.15.0rc8"
+  sessions:
+    client:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "bb1eb9407693988e"
+  message: "SERVER_SETUP received with compatible version"
+  ...
+  [FAIL] announce-only: Failed: MOQTRequestError: request error: code=32 reason=done
+not ok 2 - announce-only
+  ---
+  duration_ms: 284
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "e5d9c27b401c5d3b"
+  message: "Failed: MOQTRequestError: request error: code=32 reason=done"
+  expected: "PUBLISH_NAMESPACE_OK"
+  received: "MOQTRequestError: request error: code=32 reason=done"
+  ...
+not ok 3 - publish-namespace-done
+  ---
+  duration_ms: 262
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "1009caf0d4379881"
+  message: "Failed: MOQTRequestError: request error: code=32 reason=done"
+  expected: "PUBLISH_NAMESPACE_OK + PUBLISH_NAMESPACE_DONE"
+  received: "MOQTRequestError: request error: code=32 reason=done"
+  ...
+  [FAIL] publish-namespace-done: Failed: MOQTRequestError: request error: code=32 reason=done
+not ok 4 - subscribe-error
+  ---
+  duration_ms: 226
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "c78f4635d5d99353"
+  message: "Non-conformant: expected TRACK_DOES_NOT_EXIST (0x10), got code=0"
+  expected: "SUBSCRIBE_ERROR code=TRACK_DOES_NOT_EXIST"
+  received: "SUBSCRIBE_ERROR code=0"
+  ...
+  [FAIL] subscribe-error: Non-conformant: expected TRACK_DOES_NOT_EXIST (0x10), got code=0
+  [FAIL] rendezvous-timeout: REQUEST_ERROR code=0x0, expected TIMEOUT
+not ok 5 - rendezvous-timeout
+  ---
+  duration_ms: 765
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "0cd6d2fb025c16ad"
+  message: "REQUEST_ERROR code=0x0, expected TIMEOUT"
+  expected: "REQUEST_ERROR TIMEOUT"
+  ...
+  [FAIL] announce-subscribe: Failed: MOQTRequestError: request error: code=32 reason=done
+not ok 6 - announce-subscribe
+  ---
+  duration_ms: 255
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "bc689b27064b2efa"
+  message: "Failed: MOQTRequestError: request error: code=32 reason=done"
+  received: "MOQTRequestError: request error: code=32 reason=done"
+  ...
+not ok 7 - subscribe-before-announce
+  ---
+  duration_ms: 888
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "e1745388c71e45f6"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "ca2f41b38e48e32b"
+  message: "Failed: MOQTRequestError: request error: code=32 reason=done"
+  received: "MOQTRequestError: request error: code=32 reason=done"
+  ...
+ERROR asyncio: Task exception was never retrieved
+future: <Task finished name='Task-15' coro=<_MOQTSessionMixin._await_response() done, defined at /app/aiomoqt/protocol.py:932> exception=MOQTRequestError('request error: code=0 reason=internal error: Internal error [error:b287318c-4ce4-459e-a27a-f0c8bda5d849]')>
+Traceback (most recent call last):
+  File "/app/aiomoqt/protocol.py", line 964, in _await_response
+    raise MOQTRequestError(
+aiomoqt.types.MOQTRequestError: request error: code=0 reason=internal error: Internal error [error:b287318c-4ce4-459e-a27a-f0c8bda5d849]
+  [FAIL] subscribe-before-announce: Failed: MOQTRequestError: request error: code=32 reason=done
+  [FAIL] data-subgroup-basic: PUBLISH_NAMESPACE refused: code=32 done
+not ok 8 - data-subgroup-basic
+  ---
+  duration_ms: 258
+  implementation_version: "0.15.0rc8"
+  test_spec_revision: 2
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "105b07a150653f48"
+  message: "PUBLISH_NAMESPACE refused: code=32 done"
+  ...
+not ok 9 - subscribe-namespace-lifecycle
+  ---
+  duration_ms: 469
+  implementation_version: "0.15.0rc8"
+  test_spec_revision: 1
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "c1b595b3d1819bf4"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "f32ac2d85caa5d9a"
+  message: "Failed: MOQTRequestError: request error: code=32 reason=done"
+  expected: "NAMESPACE then NAMESPACE_DONE"
+  received: "MOQTRequestError: request error: code=32 reason=done"
+  ...
+  [FAIL] subscribe-namespace-lifecycle: Failed: MOQTRequestError: request error: code=32 reason=done
+  [FAIL] namespace-discovery: Failed: MOQTRequestError: request error: code=32 reason=done
+not ok 10 - namespace-discovery
+  ---
+  duration_ms: 213
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "9f8b01829ad51493"
+  message: "Failed: MOQTRequestError: request error: code=32 reason=done"
+  expected: "PUBLISH announcing 'track-9e7a'"
+  received: "MOQTRequestError: request error: code=32 reason=done"
+  ...
+not ok 11 - publish-track-only
+  ---
+  duration_ms: 231
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "fe740cf51898bac5"
+  message: "Failed: MOQTRequestError: request error: code=0 reason=uninterested"
+  expected: "PUBLISH_OK"
+  received: "MOQTRequestError: request error: code=0 reason=uninterested"
+  ...
+  [FAIL] publish-track-only: Failed: MOQTRequestError: request error: code=0 reason=uninterested
+  [FAIL] publish-track-subscribe: Failed: MOQTRequestError: request error: code=0 reason=internal error: Internal error [error:27a95bb9-ff91-4bb5-934d-6b6f732e994e]
+not ok 12 - publish-track-subscribe
+  ---
+  duration_ms: 499
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "d7faed9637d7fcd0"
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "df3b16acea116edc"
+  message: "Failed: MOQTRequestError: request error: code=0 reason=internal error: Internal error [error:27a95bb9-ff91-4bb5-934d-6b6f732e994e]"
+  expected: "SUBSCRIBE_OK and 5 objects"
+  received: "MOQTRequestError: request error: code=0 reason=internal error: Internal error [error:27a95bb9-ff91-4bb5-934d-6b6f732e994e]"
+  ...
+  [FAIL] publish-namespace-done-track: PUBLISH_NAMESPACE refused: code=32 done
+not ok 13 - publish-namespace-done-track
+  ---
+  duration_ms: 473
+  implementation_version: "0.15.0rc8"
+  sessions:
+    observer:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "0cb4a5213a3bb15f"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "bf95ddba562218b1"
+  message: "PUBLISH_NAMESPACE refused: code=32 done"
+  ...
+  [FAIL] subscribe-cancel-live: PUBLISH_NAMESPACE refused: code=32 done
+not ok 14 - subscribe-cancel-live
+  ---
+  duration_ms: 223
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "29fa1319c973d44e"
+  message: "PUBLISH_NAMESPACE refused: code=32 done"
+  ...
+  [FAIL] publish-namespace-multi-publisher-retention: observer: premature NAMESPACE_DONE shared; publisher_1 PUBLISH_NAMESPACE refused: code=32 done
+not ok 15 - publish-namespace-multi-publisher-retention
+  ---
+  duration_ms: 369
+  implementation_version: "0.15.0rc8"
+  test_spec_revision: 1
+  sessions:
+    observer:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "fa331bdbab15f274"
+    publisher_1:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "dcdcfb64c8f6e2f8"
+  message: "observer: premature NAMESPACE_DONE shared; publisher_1 PUBLISH_NAMESPACE refused: code=32 done"
+  expected: "shared retained until publisher_1 withdraws"
+  received: "observer: NAMESPACE shared, NAMESPACE_DONE shared"
+  ...
+  [FAIL] fetch: Failed: MOQTRequestError: request error: code=32 reason=done
+not ok 16 - fetch
+  ---
+  duration_ms: 213
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "c64aea0a4de9903a"
+  message: "Failed: MOQTRequestError: request error: code=32 reason=done"
+  expected: "FETCH_OK and the group's objects"
+  received: "MOQTRequestError: request error: code=32 reason=done"
+  ...
+not ok 17 - fetch-descending
+  ---
+  duration_ms: 220
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "12e8583294f5ad0a"
+  message: "Failed: MOQTRequestError: request error: code=32 reason=done"
+  expected: "FETCH_OK and two groups in descending order"
+  received: "MOQTRequestError: request error: code=32 reason=done"
+  ...
+  [FAIL] fetch-descending: Failed: MOQTRequestError: request error: code=32 reason=done
+not ok 18 - fetch-error-recovery
+  ---
+  duration_ms: 226
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "41a3b6a3801f37cb"
+  message: "Failed: MOQTRequestError: request error: code=32 reason=done"
+  expected: "INVALID_RANGE, then FETCH_OK and the group's objects"
+  received: "MOQTRequestError: request error: code=32 reason=done"
+  ...
+  [FAIL] fetch-error-recovery: Failed: MOQTRequestError: request error: code=32 reason=done
+not ok 19 - join
+  ---
+  duration_ms: 219
+  implementation_version: "0.15.0rc8"
+  sessions:
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "cb06d781310e4ec8"
+  message: "Failed: MOQTRequestError: request error: code=32 reason=done"
+  expected: "SUBSCRIBE_OK, FETCH_OK and earlier objects"
+  received: "MOQTRequestError: request error: code=32 reason=done"
+  ...
+  [FAIL] join: Failed: MOQTRequestError: request error: code=32 reason=done
+not ok 20 - moq-test-subgroup-per-group-eog
+  ---
+  duration_ms: 548
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "0796b52e3191da5a"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "7def405075b2a5a2"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+  [FAIL] moq-test-subgroup-per-group-eog: PUBLISH refused: code=0x0 uninterested
+not ok 21 - moq-test-subgroup-per-group-no-eog
+  ---
+  duration_ms: 530
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "2c4a53d391073432"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "a511c9231730fc5f"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+  [FAIL] moq-test-subgroup-per-group-no-eog: PUBLISH refused: code=0x0 uninterested
+not ok 22 - moq-test-subgroup-per-group-nonzero-start
+  ---
+  duration_ms: 500
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "26510ef4146dceeb"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "bed286d1e7ea3d7f"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+  [FAIL] moq-test-subgroup-per-group-nonzero-start: PUBLISH refused: code=0x0 uninterested
+  [FAIL] moq-test-subgroup-per-object: PUBLISH refused: code=0x0 uninterested
+not ok 23 - moq-test-subgroup-per-object
+  ---
+  duration_ms: 526
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "b6964acd9f59ab92"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "09ad5a17a358bd3b"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+not ok 24 - moq-test-subgroup-per-object-sparse-ids
+  ---
+  duration_ms: 498
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "a59f7dfad2b905c4"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "e54b860a2e761468"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+  [FAIL] moq-test-subgroup-per-object-sparse-ids: PUBLISH refused: code=0x0 uninterested
+  [FAIL] moq-test-two-subgroups-eog: PUBLISH refused: code=0x0 uninterested
+not ok 25 - moq-test-two-subgroups-eog
+  ---
+  duration_ms: 505
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "ccbf15afa3be0570"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "023456074b5c68eb"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+  [FAIL] moq-test-two-subgroups-no-eog: PUBLISH refused: code=0x0 uninterested
+not ok 26 - moq-test-two-subgroups-no-eog
+  ---
+  duration_ms: 526
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "2287957d18c0b82f"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "e2338fde440a04e6"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+  [FAIL] moq-test-datagram: PUBLISH refused: code=0x0 uninterested
+not ok 27 - moq-test-datagram
+  ---
+  duration_ms: 506
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "d8000e6b123132d9"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "19365685ee94ae22"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+not ok 28 - moq-test-datagram-nonzero-start
+  ---
+  duration_ms: 529
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "11d0c5afbf0e76a7"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "ac798b699839a45c"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+  [FAIL] moq-test-datagram-nonzero-start: PUBLISH refused: code=0x0 uninterested
+  [FAIL] moq-test-datagram-sparse-ids: PUBLISH refused: code=0x0 uninterested
+not ok 29 - moq-test-datagram-sparse-ids
+  ---
+  duration_ms: 566
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "f8db8006aa286a0c"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "d290f67391d27bba"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+  [FAIL] moq-test-datagram-eog: PUBLISH refused: code=0x0 uninterested
+not ok 30 - moq-test-datagram-eog
+  ---
+  duration_ms: 528
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "4a9f8798084d9e3a"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "1d7144697fa4b3c8"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+not ok 31 - moq-test-extensions
+  ---
+  duration_ms: 519
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "196cb83732268af2"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "bb9dedb0d9d38ece"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+  [FAIL] moq-test-extensions: PUBLISH refused: code=0x0 uninterested
+  [FAIL] moq-test-extensions-integer-only: PUBLISH refused: code=0x0 uninterested
+not ok 32 - moq-test-extensions-integer-only
+  ---
+  duration_ms: 530
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "7ebe47708eb7e9d3"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "23323c93b06a05e7"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+  [FAIL] moq-test-extensions-variable-only: PUBLISH refused: code=0x0 uninterested
+not ok 33 - moq-test-extensions-variable-only
+  ---
+  duration_ms: 520
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "43b7b1ab45764292"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "ef9dd47b82cba8a4"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+  [FAIL] moq-test-object-fragmentation: PUBLISH refused: code=0x0 uninterested
+not ok 34 - moq-test-object-fragmentation
+  ---
+  duration_ms: 554
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "bfc799968d7fca4d"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "991dde2b7e6c4eb8"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+  [FAIL] moq-test-object-large-id: PUBLISH refused: code=0x0 uninterested
+not ok 35 - moq-test-object-large-id
+  ---
+  duration_ms: 531
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "abb03389b0a2b888"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "3a1923271caae4db"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+not ok 36 - moq-test-increments
+  ---
+  duration_ms: 506
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "9fd2371d9507d16b"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "f8f0db3f90315801"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+  [FAIL] moq-test-increments: PUBLISH refused: code=0x0 uninterested
+  [FAIL] moq-test-forward-zero: PUBLISH refused: code=0x0 uninterested
+not ok 37 - moq-test-forward-zero
+  ---
+  duration_ms: 514
+  implementation_version: "0.15.0rc8"
+  sessions:
+    subscriber:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "429a0731e4d183bf"
+    publisher:
+      transport: "quic"
+      moqt_version: "moqt-18"
+      alpn: "moqt-18"
+      quic_initial_destination_connection_id: "140c84f3df13ec77"
+  message: "PUBLISH refused: code=0x0 uninterested"
+  ...
+# ended: 2026-12-31T00:15:08Z
+make: *** [Makefile:122: test-external] Error 1

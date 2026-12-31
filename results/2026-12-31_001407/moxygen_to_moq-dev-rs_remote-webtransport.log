@@ -1,0 +1,68 @@
+Running tests against https://cdn.moq.dev/anon...
+  Client: ghcr.io/facebookexperimental/moxygen-interop-client:latest-amd64
+docker run --rm --init \
+	 \
+	--network host \
+	-e RELAY_URL=https://cdn.moq.dev/anon \
+	 \
+	 \
+	-e TLS_DISABLE_VERIFY=false \
+	ghcr.io/facebookexperimental/moxygen-interop-client:latest-amd64
+TAP version 14
+# moxygen interop test client
+# Relay: https://cdn.moq.dev/anon
+# Transport: WebTransport
+# Offered ALPNs: moqt-18, moqt-16, moqt-22 (from default)
+1..7
+ok 1 - setup-only
+  ---
+  duration_ms: 46
+  negotiated_version: draft-18
+  info: SETUP exchange completed successfully
+  ...
+E20261231 00:22:25.795641     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=ca75c428edd5c55b, local=10.1.0.124:48712, 172.238.50.101:443=upstream, drain=done
+E1231 00:22:25.829203     7 MoQRelaySession.cpp:1014] PublishNamespaceDone for unknown publishNamespace, sess=0x5632aaf53920
+ok 2 - announce-only
+  ---
+  duration_ms: 67
+  negotiated_version: draft-18
+  info: PUBLISH_NAMESPACE completed successfully
+  ...
+E20261231 00:22:25.834527     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=50f79113bac9a24b, local=10.1.0.124:56732, 172.232.166.36:443=upstream, drain=done
+ok 3 - subscribe-error
+  ---
+  duration_ms: 33
+  negotiated_version: draft-18
+  info: Subscribe correctly returned error: unroutable
+  ...
+E20261231 00:22:25.867991     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=0534c363b91e6d4a, local=10.1.0.124:41321, 172.232.166.36:443=upstream, drain=done
+ok 4 - announce-subscribe
+  ---
+  duration_ms: 122
+  negotiated_version: draft-18
+  info: Publisher announced, subscriber subscribed successfully
+  ...
+E20261231 00:22:25.990680     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=1d0603afb387b2d9, local=10.1.0.124:52933, 172.232.166.36:443=upstream, drain=done
+E20261231 00:22:25.991097     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=a3adee547f370672, local=10.1.0.124:38063, 172.232.166.36:443=upstream, drain=done
+ok 5 - publish-namespace-done
+  ---
+  duration_ms: 35
+  negotiated_version: draft-18
+  info: PUBLISH_NAMESPACE_OK received, PUBLISH_NAMESPACE_DONE sent
+  ...
+E20261231 00:22:26.026171     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=d904305657c6fa2c, local=10.1.0.124:41605, 172.238.50.101:443=upstream, drain=done
+ok 6 - publish-namespace-multi-publisher-retention
+  ---
+  duration_ms: 1830
+  negotiated_version: draft-18
+  info: Retained namespace and withdrawal reached both subscribers
+  ...
+E20261231 00:22:27.857815     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=e5a135aee73d6828, local=10.1.0.124:38806, 172.238.50.101:443=upstream, drain=done
+ok 7 - subscribe-before-announce
+  ---
+  duration_ms: 571
+  negotiated_version: draft-18
+  info: Subscribe returned error (relay doesn't buffer pending subscriptions): unroutable
+  ...
+E20261231 00:22:28.428839     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=1a75dd26ead2fc21, local=10.1.0.124:48278, 172.232.166.36:443=upstream, drain=done
+E20261231 00:22:28.429013     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=c83570e32face26a, local=10.1.0.124:48120, 172.238.50.101:443=upstream, drain=done

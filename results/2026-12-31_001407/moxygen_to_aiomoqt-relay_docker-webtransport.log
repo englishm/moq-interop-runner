@@ -1,0 +1,149 @@
+rm -rf mlog/
+mkdir -p mlog/relay mlog/client
+Running interop tests...
+  Relay:  aiomoqt-interop-relay:latest
+  Client: ghcr.io/facebookexperimental/moxygen-interop-client:latest-amd64
+  URL:    https://relay:4443
+time="2026-12-31T00:23:13Z" level=warning msg="The \"PORT\" variable is not set. Defaulting to a blank string."
+time="2026-12-31T00:23:13Z" level=warning msg="The \"PORT\" variable is not set. Defaulting to a blank string."
+time="2026-12-31T00:23:13Z" level=warning msg="The \"PORT\" variable is not set. Defaulting to a blank string."
+time="2026-12-31T00:23:13Z" level=warning msg="The \"HEX\" variable is not set. Defaulting to a blank string."
+time="2026-12-31T00:23:13Z" level=warning msg="The \"HEX\" variable is not set. Defaulting to a blank string."
+ Container main-test-client-1 Recreate 
+ Container main-test-client-1 Recreated 
+Attaching to relay-1, test-client-1
+ Container main-relay-1 Starting 
+ Container main-relay-1 Started 
+ Container main-relay-1 Waiting 
+relay-1  | 2026-12-31 00:23:14.206 INFO : relay: start aiomoqt 0.15.0rc8 aiopquic 0.8.0rc7 pid 7
+relay-1  | 2026-12-31 00:23:14.206 INFO : Starting dual-stack MOQT server on all interfaces, UDP port 4443
+relay-1  | 2026-12-31 00:23:14.218 INFO : relay: froze 34223 startup objects out of GC passes
+relay-1  | ================================================================
+relay-1  |  aiomoqt-relay: a MoQT relay in Python.
+relay-1  |  CAT authorization with --auth-key; per-address limits with --guard.
+relay-1  | ================================================================
+relay-1  | Listening on all interfaces, UDP port 4443 (dual raw QUIC + H3/WebTransport, draft-[22, 20, 18, 16])
+ Container main-relay-1 Healthy 
+ Container main-test-client-1 Starting 
+ Container main-test-client-1 Started 
+test-client-1  | TAP version 14
+test-client-1  | # moxygen interop test client
+test-client-1  | # Relay: https://relay:4443
+test-client-1  | # Transport: WebTransport
+test-client-1  | # Offered ALPNs: moqt-18, moqt-16, moqt-22 (from default)
+test-client-1  | 1..7
+relay-1        | 2026-12-31 00:23:19.345 INFO : MOQT session: setup complete: draft-18 (WT) from 172.18.0.3:39269
+test-client-1  | ok 1 - setup-only
+test-client-1  |   ---
+test-client-1  |   duration_ms: 4
+test-client-1  |   negotiated_version: draft-18
+test-client-1  |   info: SETUP exchange completed successfully
+test-client-1  |   ...
+relay-1        | 2026-12-31 00:23:19.345 INFO : MOQT: connection closed: NO_ERROR (0x0) client 172.18.0.3:39269; reason: closeSession
+relay-1        | 2026-12-31 00:23:19.347 INFO : MOQT session: setup complete: draft-18 (WT) from 172.18.0.3:36343
+relay-1        | 2026-12-31 00:23:19.347 INFO : relay: announce ns=(b'moq-test',) -> 1 publisher(s)
+test-client-1  | E1231 00:23:19.348144     7 MoQRelaySession.cpp:1014] PublishNamespaceDone for unknown publishNamespace, sess=0x55d03c8ef7a0
+relay-1        | 2026-12-31 00:23:19.348 INFO : MOQT: request 0 cancelled by stream termination (stream 4)
+relay-1        | 2026-12-31 00:23:19.348 INFO : relay: namespace_done ns=(b'moq-test',) -> 0 publisher(s)
+test-client-1  | ok 2 - announce-only
+test-client-1  |   ---
+test-client-1  |   duration_ms: 2
+test-client-1  |   negotiated_version: draft-18
+test-client-1  |   info: PUBLISH_NAMESPACE completed successfully
+test-client-1  |   ...
+relay-1        | 2026-12-31 00:23:19.348 INFO : MOQT: connection closed: NO_ERROR (0x0) client 172.18.0.3:36343; reason: closeSession
+relay-1        | 2026-12-31 00:23:19.349 INFO : MOQT session: setup complete: draft-18 (WT) from 172.18.0.3:38804
+relay-1        | 2026-12-31 00:23:19.350 INFO : relay: subscribe ns=(b'nonexistent',) track=b'no-such-track' -> DOES_NOT_EXIST (not announced)
+relay-1        | 2026-12-31 00:23:19.350 INFO : MOQT: connection closed: NO_ERROR (0x0) client 172.18.0.3:38804; reason: closeSession
+test-client-1  | ok 3 - subscribe-error
+test-client-1  |   ---
+test-client-1  |   duration_ms: 2
+test-client-1  |   negotiated_version: draft-18
+test-client-1  |   info: Subscribe correctly returned error: track does not exist
+test-client-1  |   ...
+relay-1        | 2026-12-31 00:23:19.352 INFO : MOQT session: setup complete: draft-18 (WT) from 172.18.0.3:45684
+relay-1        | 2026-12-31 00:23:19.352 INFO : relay: announce ns=(b'moq-test', b'interop') -> 1 publisher(s)
+relay-1        | 2026-12-31 00:23:19.353 INFO : MOQT session: setup complete: draft-18 (WT) from 172.18.0.3:60914
+relay-1        | 2026-12-31 00:23:19.354 INFO : Track: subscribed (direct) to (b'moq-test', b'interop')/interop-track
+relay-1        | 2026-12-31 00:23:19.354 INFO : relay: upstream established ns=(b'moq-test', b'interop') track=interop-track alias=0
+relay-1        | 2026-12-31 00:23:19.355 INFO : relay: subscribe ns=(b'moq-test', b'interop') track=b'interop-track' -> SUBSCRIBE_OK (fanout=1)
+relay-1        | 2026-12-31 00:23:19.355 INFO : MOQT: request 0 cancelled by stream termination (stream 4)
+test-client-1  | ok 4 - announce-subscribe
+test-client-1  |   ---
+test-client-1  |   duration_ms: 4
+test-client-1  |   negotiated_version: draft-18
+test-client-1  |   info: Publisher announced, subscriber subscribed successfully
+test-client-1  |   ...
+relay-1        | 2026-12-31 00:23:19.355 INFO : MOQT: request 1 cancelled by stream termination (stream 1)
+relay-1        | 2026-12-31 00:23:19.355 INFO : MOQT: request 0 cancelled by stream termination (stream 4)
+relay-1        | 2026-12-31 00:23:19.355 INFO : relay: namespace_done ns=(b'moq-test', b'interop') -> 0 publisher(s)
+relay-1        | 2026-12-31 00:23:19.355 INFO : MOQT: connection closed: NO_ERROR (0x0) client 172.18.0.3:60914; reason: closeSession
+relay-1        | 2026-12-31 00:23:19.355 INFO : MOQT: connection closed: NO_ERROR (0x0) client 172.18.0.3:45684; reason: closeSession
+relay-1        | 2026-12-31 00:23:19.356 INFO : MOQT session: setup complete: draft-18 (WT) from 172.18.0.3:38702
+relay-1        | 2026-12-31 00:23:19.356 INFO : relay: announce ns=(b'moq-test', b'interop') -> 1 publisher(s)
+test-client-1  | ok 5 - publish-namespace-done
+test-client-1  |   ---
+test-client-1  |   duration_ms: 1
+test-client-1  |   negotiated_version: draft-18
+test-client-1  |   info: PUBLISH_NAMESPACE_OK received, PUBLISH_NAMESPACE_DONE sent
+test-client-1  |   ...
+relay-1        | 2026-12-31 00:23:19.357 INFO : MOQT: request 0 cancelled by stream termination (stream 4)
+relay-1        | 2026-12-31 00:23:19.357 INFO : relay: namespace_done ns=(b'moq-test', b'interop') -> 0 publisher(s)
+relay-1        | 2026-12-31 00:23:19.357 INFO : MOQT: connection closed: NO_ERROR (0x0) client 172.18.0.3:38702; reason: closeSession
+relay-1        | 2026-12-31 00:23:19.358 INFO : MOQT session: setup complete: draft-18 (WT) from 172.18.0.3:36591
+relay-1        | 2026-12-31 00:23:19.359 INFO : relay: subscribe-namespace prefix=(b'moq-test', b'interop', b'publish-namespace-multi-publisher-retention', b'692163311331') (d18 discovery, subs=1)
+relay-1        | 2026-12-31 00:23:19.360 INFO : MOQT session: setup complete: draft-18 (WT) from 172.18.0.3:59979
+relay-1        | 2026-12-31 00:23:19.360 INFO : relay: announce ns=(b'moq-test', b'interop', b'publish-namespace-multi-publisher-retention', b'692163311331', b'namespace') -> 1 publisher(s)
+relay-1        | 2026-12-31 00:23:19.362 INFO : MOQT session: setup complete: draft-18 (WT) from 172.18.0.3:40293
+relay-1        | 2026-12-31 00:23:19.362 INFO : relay: announce ns=(b'moq-test', b'interop', b'publish-namespace-multi-publisher-retention', b'692163311331', b'namespace') -> 2 publisher(s)
+relay-1        | 2026-12-31 00:23:19.363 INFO : relay: announce ns=(b'moq-test', b'interop', b'publish-namespace-multi-publisher-retention', b'692163311331', b'zz-sync') -> 1 publisher(s)
+relay-1        | 2026-12-31 00:23:19.363 INFO : MOQT: request 2 cancelled by stream termination (stream 8)
+relay-1        | 2026-12-31 00:23:19.363 INFO : relay: namespace_done ns=(b'moq-test', b'interop', b'publish-namespace-multi-publisher-retention', b'692163311331', b'zz-sync') -> 0 publisher(s)
+relay-1        | 2026-12-31 00:23:19.363 INFO : MOQT: request 0 cancelled by stream termination (stream 4)
+relay-1        | 2026-12-31 00:23:19.363 INFO : relay: namespace_done ns=(b'moq-test', b'interop', b'publish-namespace-multi-publisher-retention', b'692163311331', b'namespace') -> 1 publisher(s)
+relay-1        | 2026-12-31 00:23:19.364 INFO : MOQT: request 0 cancelled by stream termination (stream 4)
+relay-1        | 2026-12-31 00:23:19.365 INFO : MOQT session: setup complete: draft-18 (WT) from 172.18.0.3:56196
+relay-1        | 2026-12-31 00:23:19.366 INFO : MOQT session: setup complete: draft-18 (WT) from 172.18.0.3:39382
+relay-1        | 2026-12-31 00:23:19.366 INFO : relay: subscribe-namespace prefix=(b'moq-test', b'interop', b'publish-namespace-multi-publisher-retention', b'692163311331') (d18 discovery, subs=1)
+relay-1        | 2026-12-31 00:23:19.367 INFO : relay: subscribe-namespace prefix=(b'moq-test', b'interop', b'publish-namespace-multi-publisher-retention', b'692163311331') (d18 discovery, subs=2)
+relay-1        | 2026-12-31 00:23:19.367 INFO : MOQT: request 0 cancelled by stream termination (stream 4)
+relay-1        | 2026-12-31 00:23:19.367 INFO : relay: namespace_done ns=(b'moq-test', b'interop', b'publish-namespace-multi-publisher-retention', b'692163311331', b'namespace') -> 0 publisher(s)
+test-client-1  | ok 6 - publish-namespace-multi-publisher-retention
+test-client-1  |   ---
+test-client-1  |   duration_ms: 10
+test-client-1  |   negotiated_version: draft-18
+test-client-1  |   info: Retained namespace and withdrawal reached both subscribers
+test-client-1  |   ...
+relay-1        | 2026-12-31 00:23:19.367 INFO : MOQT: request 0 cancelled by stream termination (stream 4)
+relay-1        | 2026-12-31 00:23:19.367 INFO : MOQT: connection closed: NO_ERROR (0x0) client 172.18.0.3:39382; reason: closeSession
+relay-1        | 2026-12-31 00:23:19.367 INFO : MOQT: connection closed: NO_ERROR (0x0) client 172.18.0.3:56196; reason: closeSession
+relay-1        | 2026-12-31 00:23:19.367 INFO : MOQT: connection closed: NO_ERROR (0x0) client 172.18.0.3:40293; reason: closeSession
+relay-1        | 2026-12-31 00:23:19.368 INFO : MOQT: connection closed: NO_ERROR (0x0) client 172.18.0.3:59979; reason: closeSession
+relay-1        | 2026-12-31 00:23:19.368 INFO : MOQT: connection closed: NO_ERROR (0x0) client 172.18.0.3:36591; reason: closeSession
+relay-1        | 2026-12-31 00:23:19.369 INFO : MOQT session: setup complete: draft-18 (WT) from 172.18.0.3:59973
+relay-1        | 2026-12-31 00:23:19.370 INFO : relay: subscribe ns=(b'moq-test', b'interop') track=b'test-track' -> DOES_NOT_EXIST (not announced)
+relay-1        | 2026-12-31 00:23:19.872 INFO : MOQT session: setup complete: draft-18 (WT) from 172.18.0.3:57968
+relay-1        | 2026-12-31 00:23:19.873 INFO : relay: announce ns=(b'moq-test', b'interop') -> 1 publisher(s)
+test-client-1  | ok 7 - subscribe-before-announce
+test-client-1  |   ---
+test-client-1  |   duration_ms: 505
+test-client-1  |   negotiated_version: draft-18
+test-client-1  |   info: Subscribe returned error (relay doesn't buffer pending subscriptions): track does not exist
+test-client-1  |   ...
+relay-1        | 2026-12-31 00:23:19.873 INFO : MOQT: request 0 cancelled by stream termination (stream 4)
+relay-1        | 2026-12-31 00:23:19.873 INFO : relay: namespace_done ns=(b'moq-test', b'interop') -> 0 publisher(s)
+relay-1        | 2026-12-31 00:23:19.873 INFO : MOQT: connection closed: NO_ERROR (0x0) client 172.18.0.3:59973; reason: closeSession
+relay-1        | 2026-12-31 00:23:19.874 INFO : MOQT: connection closed: NO_ERROR (0x0) client 172.18.0.3:57968; reason: closeSession
+[Ktest-client-1 exited with code 0
+ Compose Stopping Aborting on container exit...
+ Container main-test-client-1 Stopping 
+ Container main-test-client-1 Stopped 
+ Container main-relay-1 Stopping 
+relay-1        | 2026-12-31 00:23:20.944 INFO : relay: refusing new connections
+relay-1        | 2026-12-31 00:23:20.944 INFO : relay: SIGTERM: draining 0 sessions, GOAWAY to this address, up to 2s
+relay-1        | 2026-12-31 00:23:20.944 INFO : relay: drained, all sessions gone
+relay-1        | 2026-12-31 00:23:20.945 INFO : relay: exit
+ Container main-relay-1 Stopped 
+[Krelay-1 exited with code 0
+
+Test results in mlog/
