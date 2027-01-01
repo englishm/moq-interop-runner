@@ -175,6 +175,18 @@ expect "the fixture packaged from its first random access point passes, nulls dr
 expect "500 dropped packets fail continuity" fail continuity --received "$WORK/dropped.ts"
 expect "a duplicated 20-packet run fails continuity" fail continuity --received "$WORK/duplicated.ts"
 expect "two transposed blocks fail continuity" fail continuity --received "$WORK/transposed.ts"
+# tsp announces a newer TSDuck among its reports; this stand-in always does, then runs the real one.
+mkdir "$WORK/bin"
+cat >"$WORK/bin/tsp" <<EOF
+#!/bin/bash
+echo "* new TSDuck version 9.99-9999 is available (yours is 3.45-4798), use 'tsversion --upgrade' or see https://tsduck.io/" >&2
+exec "$(command -v tsp)" "\$@"
+EOF
+chmod +x "$WORK/bin/tsp"
+PATH="$WORK/bin:$PATH" expect "TSDuck's new-version notice is not a continuity report" pass - \
+    --received "$WORK/identity.ts"
+PATH="$WORK/bin:$PATH" expect "dropped packets still fail continuity beside the notice" fail continuity \
+    --received "$WORK/dropped.ts"
 expect_ok "continuity alone misses one corrupted payload byte" continuity --received "$WORK/flipped.ts"
 expect "one corrupted payload byte fails byte identity" fail byte-identical --received "$WORK/flipped.ts"
 expect "a changed null packet fails byte identity" fail byte-identical --received "$WORK/null-changed.ts"
