@@ -1,0 +1,73 @@
+Running tests against https://draft-18-interop.cloudflare.mediaoverquic.com:443/moq...
+  Client: ghcr.io/facebookexperimental/moxygen-interop-client:latest-amd64
+docker run --rm --init \
+	 \
+	--network host \
+	-e RELAY_URL=https://draft-18-interop.cloudflare.mediaoverquic.com:443/moq \
+	 \
+	 \
+	-e TLS_DISABLE_VERIFY=false \
+	ghcr.io/facebookexperimental/moxygen-interop-client:latest-amd64
+TAP version 14
+# moxygen interop test client
+# Relay: https://draft-18-interop.cloudflare.mediaoverquic.com:443/moq
+# Transport: WebTransport
+# Offered ALPNs: moqt-18, moqt-16, moqt-22 (from default)
+1..7
+ok 1 - setup-only
+  ---
+  duration_ms: 171
+  negotiated_version: draft-18
+  info: SETUP exchange completed successfully
+  ...
+E20270101 00:19:59.037174     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=dff259ee24251242, local=10.1.0.152:58409, 8.228.3.228:443=upstream, drain=done
+E0101 00:19:59.225240     7 MoQRelaySession.cpp:944] Invalid publishNamespace cancel requestID=0
+not ok 2 - announce-only
+  ---
+  duration_ms: 225
+  negotiated_version: draft-18
+  error: peer stopped reading the request stream
+  ...
+E20270101 00:19:59.261363     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=61232d7f7d5a07bb, local=10.1.0.152:39350, 8.228.3.228:443=upstream, drain=done
+ok 3 - subscribe-error
+  ---
+  duration_ms: 210
+  negotiated_version: draft-18
+  info: Subscribe correctly returned error: peer stopped reading the request stream
+  ...
+E20270101 00:19:59.472473     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=a1e69e5060474c8c, local=10.1.0.152:60578, 8.228.3.228:443=upstream, drain=done
+E0101 00:19:59.637363     7 MoQRelaySession.cpp:944] Invalid publishNamespace cancel requestID=0
+not ok 4 - announce-subscribe
+  ---
+  duration_ms: 201
+  negotiated_version: draft-18
+  error: PUBLISH_NAMESPACE failed: peer stopped reading the request stream
+  ...
+E20270101 00:19:59.672514     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=0645f1b76ddebc29, local=10.1.0.152:45209, 8.228.3.228:443=upstream, drain=done
+E0101 00:19:59.853301     7 MoQRelaySession.cpp:944] Invalid publishNamespace cancel requestID=0
+not ok 5 - publish-namespace-done
+  ---
+  duration_ms: 215
+  negotiated_version: draft-18
+  error: PUBLISH_NAMESPACE failed: peer stopped reading the request stream
+  ...
+E20270101 00:19:59.890132     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=ee8539b972b69181, local=10.1.0.152:47024, 8.228.3.228:443=upstream, drain=done
+E0101 00:20:00.311360     7 MoQRelaySession.cpp:944] Invalid publishNamespace cancel requestID=0
+not ok 6 - publish-namespace-multi-publisher-retention
+  ---
+  duration_ms: 457
+  negotiated_version: draft-18
+  error: PUBLISH_NAMESPACE failed: peer stopped reading the request stream
+  ...
+E20270101 00:20:00.348227     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=876e320ca266fec3, local=10.1.0.152:45921, 8.228.3.228:443=upstream, drain=done
+E20270101 00:20:00.348637     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=d86ebde2dd3913ae, local=10.1.0.152:58735, 8.228.3.228:443=upstream, drain=done
+E0101 00:20:01.163274     7 MoQRelaySession.cpp:944] Invalid publishNamespace cancel requestID=0
+not ok 7 - subscribe-before-announce
+  ---
+  duration_ms: 851
+  negotiated_version: draft-18
+  error: Publisher failed: std::runtime_error: PUBLISH_NAMESPACE failed: peer stopped reading the request stream
+  ...
+E20270101 00:20:01.199363     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=9982ffac38ee4d02, local=10.1.0.152:51199, 8.228.3.228:443=upstream, drain=done
+E20270101 00:20:01.199688     7 HQSession.cpp:618] Connection closed with error err=91141958510811 msg=Client closed by peer reason=closeSession proto=h3, client CID=, server CID=c896ed15f0eb65ee, local=10.1.0.152:32966, 8.228.3.228:443=upstream, drain=done
+make: *** [Makefile:122: test-external] Error 1
