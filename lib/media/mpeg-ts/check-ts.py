@@ -274,10 +274,15 @@ def frame_list(frames):
 
 
 def tsduck_continuity(path):
-    """Lines TSDuck's continuity plugin reports; empty means every PID advanced by one."""
+    """Lines TSDuck's continuity plugin reports; empty means every PID advanced by one.
+
+    tsp prints other notices too, such as that a newer TSDuck is out, so only the plugin's own
+    lines count. When tsp fails, everything it printed is returned, to show why."""
     run = subprocess.run(["tsp", "-I", "file", path, "-P", "continuity", "-O", "drop"],
                          capture_output=True, text=True, check=False)
     lines = [l for l in (run.stdout + run.stderr).splitlines() if l.strip()]
+    if run.returncode == 0:
+        lines = [l for l in lines if l.startswith("* continuity:")]
     return run.returncode, lines
 
 
